@@ -10,7 +10,7 @@
   <!-- Global Design System -->
   <link rel="stylesheet" href="style.css">
 
-  <!-- MathJax Configuration for LaTeX compilation ($ ... $ and $$ ... $$) -->
+  <!-- MathJax Configuration for LaTeX compilation -->
   <script>
     window.MathJax = {
       tex: {
@@ -1190,7 +1190,7 @@
             <strong>3. Abramowitz &amp; Stegun Rational Approximation (Formula 7.1.26):</strong> Employs a degree-5 rational polynomial in $t = \frac{1}{1 + px}$. It runs in $O(1)$ constant time with an error bounded by $1.5 \times 10^{-7}$. It is suitable for 32-bit floats and graphics shaders, but inadequate for scientific double-precision calculations ($10^{-16}$).
           </li>
           <li>
-            <strong>4. Cody’s Rational Chebyshev Minimax Approximation (Chosen Method):</strong> Segmented into 3 optimized rational domains ($|x| \le 0.46875$, $0.46875 < |x| \le 4.0$, and $|x| > 4.0$). It guarantees uniform machine precision ($|\epsilon| < 2.22 \times 10^{-16}$) across $(-\infty, +\infty)$ in $O(1)$ constant time, and operates on $\text{erfc}$ to eliminate catastrophic subtraction in the extreme tails.
+            <strong><u>4. Cody’s Rational Chebyshev Minimax Approximation (Chosen Production Approach)</u>:</strong> Segmented into 3 optimized rational domains ($|x| \le 0.46875$, $0.46875 < |x| \le 4.0$, and $|x| > 4.0$). It guarantees uniform machine precision ($|\epsilon| < 2.22 \times 10^{-16}$) across $(-\infty, +\infty)$ in $O(1)$ constant time, and operates on $\text{erfc}$ to eliminate catastrophic subtraction in the extreme tails.
           </li>
         </ul>
       </article>
