@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Homework 7: Statistical Independence & Contingency Table Analysis. Programmatic construction of bivariate contingency tables, conditional and marginal frequencies, expected frequencies under independence, Pearson's Chi-Square test, p-value derivation, and rigorous distinction between statistical association and causality.">
+  <meta name="author" content="Emanuele Orlandi">
+  <title>HMWK 7 — Statistical Independence & Contingency Tables | Statistics Portfolio 2026/2027</title>
+
+  <!-- Global Design System -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- MathJax Configuration for LaTeX compilation -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      chtml: {
+        fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2'
+      },
+      startup: {
+        pageReady: () => {
+          return MathJax.startup.defaultPageReady().then(() => {
+            console.log('MathJax ready in homework7');
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    /* Dedicated Custom Styles for Homework 7 - Harmonized with Design System */
+    .hw7-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+    }
+
+    .nav-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: var(--transition-fast);
+    }
+
+    .nav-back-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-primary);
+      color: var(--text-main);
+    }
+
+    /* Exercise Header Ribbon */
+    .exercise-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(99, 102, 241, 0.12);
+      color: var(--accent-primary);
+      margin-bottom: 12px;
+    }
+
+    /* Workbench / Card Blocks */
+    .workbench-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .workbench-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .workbench-title-group h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .workbench-title-group p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Dataset Selector Grid */
+    .dataset-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .dataset-card-btn {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dataset-card-btn:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .dataset-card-btn.active {
+      border-color: var(--accent-primary);
+      background: color-mix(in srgb, var(--accent-primary) 6%, var(--bg-card));
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .dataset-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dataset-card-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .dataset-badge {
+      font-size: 0.68rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-primary);
+    }
+
+    .dataset-badge.dep {
+      color: #ef4444;
+      border-color: rgba(239, 68, 68, 0.3);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .dataset-badge.indep {
+      color: #10b981;
+      border-color: rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .dataset-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Mode & Tab Switchers */
+    .tab-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-pill {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+
+    .tab-pill:hover {
+      color: var(--text-main);
+      border-color: var(--accent-primary);
+    }
+
+    .tab-pill.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+
+    /* Custom Data Input Drawer */
+    .custom-input-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .custom-input-box.open {
+      display: block;
+    }
+
+    .custom-textarea {
+      width: 100%;
+      height: 110px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    .custom-textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    /* Table Container & Contingency Styles */
+    .contingency-table-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .contingency-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: right;
+    }
+
+    .contingency-table th, 
+    .contingency-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .contingency-table th {
+      background: var(--bg-secondary);
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 0.82rem;
+    }
+
+    .contingency-table th.corner-header {
+      text-align: left;
+      background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-secondary));
+    }
+
+    .contingency-table td.row-label {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-secondary);
+    }
+
+    .contingency-table th.margin-header,
+    .contingency-table td.margin-cell {
+      background: color-mix(in srgb, var(--accent-primary) 6%, var(--bg-card));
+      font-weight: 700;
+    }
+
+    .contingency-table td.grand-total-cell {
+      background: color-mix(in srgb, var(--accent-primary) 14%, var(--bg-card));
+      font-weight: 800;
+      color: var(--accent-primary);
+    }
+
+    .cell-val-primary {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .cell-val-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Stats Summary Grid */
+    .stats-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-box-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stat-box-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-box-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Decision Banner */
+    .decision-banner {
+      background: var(--bg-secondary);
+      border-left: 4px solid var(--accent-primary);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 16px 20px;
+      margin: 18px 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .decision-banner.reject {
+      border-left-color: #ef4444;
+      background: rgba(239, 68, 68, 0.06);
+    }
+
+    .decision-banner.accept {
+      border-left-color: #10b981;
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .decision-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .decision-badge.reject {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
+
+    .decision-badge.accept {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+    }
+
+    /* Dual Canvas Grid */
+    .dual-canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .canvas-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .canvas-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .canvas-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      height: 320px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      position: relative;
+    }
+
+    .viz-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Theory Cards */
+    .theory-section {
+      margin-top: 36px;
+    }
+
+    .theory-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theory-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theory-card p {
+      font-size: 0.93rem;
+      line-height: 1.68;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .theory-card ul {
+      margin: 0 0 14px 22px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .theory-card li {
+      margin-bottom: 6px;
+    }
+
+    .theory-card strong {
+      color: var(--text-main);
+    }
+
+    /* Math Callout Card with High Contrast Formula Laying */
+    .math-callout {
+      background: var(--bg-secondary);
+      border-left: 4px solid var(--accent-primary);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 16px 20px;
+      margin: 16px 0;
+      font-size: 0.95rem;
+      overflow-x: auto;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .math-callout-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 8px;
+    }
+
+    /* Range Sliders */
+    .range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border-subtle);
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    @media (max-width: 900px) {
+      .dual-canvas-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Light Effect -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="ambient-blob ambient-blob-1"></div>
+    <div class="ambient-blob ambient-blob-2"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <nav class="site-nav" aria-label="Main Navigation">
+    <div class="container nav-content">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <a href="index.html" class="nav-back-btn" title="Back to Portfolio Index">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back to Portfolio</span>
+        </a>
+
+        <a href="index.html" class="nav-brand" style="margin-left: 4px;">
+          <span class="brand-title">Statistics Laboratory</span>
+          <span class="brand-subtitle">Homework 7 &bull; 2026/2027</span>
+        </a>
+      </div>
+
+      <div class="nav-actions">
+        <div class="nav-badge-author">
+          <span>Student:</span>
+          <strong>Emanuele Orlandi</strong>
+          <span class="mono">#2021953</span>
+        </div>
+
+        <a href="https://github.com/LeleOrlandi02/StatisticsHomework26-27" target="_blank" rel="noopener noreferrer" class="github-link-btn" title="View GitHub Repository" aria-label="GitHub Repository">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+        </a>
+
+        <button id="themeToggleBtn" class="theme-toggle-btn" aria-label="Toggle Dark/Light Mode" title="Toggle theme">
+          <svg class="theme-icon-light" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="theme-icon-dark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="hw7-container">
+    
+    <!-- Hero Header -->
+    <header class="hero-section" style="padding: 28px 0 32px;">
+      <div class="hero-pill">
+        <span class="hero-pill-dot"></span>
+        <span>Course of Statistics &bull; Homework 7 &bull; 2026/2027</span>
+      </div>
+
+      <h1 class="hero-title">
+        Statistical Independence <br>
+        <span class="gradient-text">& Contingency Table Analysis</span>
+      </h1>
+
+      <p class="hero-description">
+        Programmatic construction of bivariate contingency tables $(X, Y)$, derivation of marginal and conditional distributions, expected frequencies under the null hypothesis of independence, Pearson's Chi-Square ($\chi^2$) test with exact $p$-value derivation, and critical distinction between statistical association and causality.
+      </p>
+    </header>
+
+    <!-- =========================================================================
+         INTERACTIVE WORKBENCH: CONTINGENCY TABLE & INDEPENDENCE LAB
+         ========================================================================= -->
+    <section class="workbench-card" aria-label="Interactive Contingency Workbench">
+      
+      <div class="workbench-header">
+        <div class="workbench-title-group">
+          <div class="exercise-ribbon">Interactive Laboratory</div>
+          <h2>Bivariate Dataset & Contingency Table Engine</h2>
+          <p>Load real-world bivariate datasets, supply custom observation pairs, or simulate synthetic distributions to test independence.</p>
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button id="btnToggleCustom" class="tab-pill" style="border-radius: var(--radius-md);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -2px; margin-right: 4px;">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            Custom Data Input
+          </button>
+        </div>
+      </div>
+
+      <!-- Dataset Preset Grid -->
+      <div class="dataset-selector-grid">
+        
+        <!-- Preset 1: Cybersecurity -->
+        <button class="dataset-card-btn active" data-dataset="cybersecurity">
+          <div class="dataset-card-header">
+            <span class="dataset-card-title">Threat Vector vs. Impact</span>
+            <span class="dataset-badge dep">Dependent</span>
+          </div>
+          <div class="mono" style="font-size: 0.76rem; color: var(--accent-primary);">4 × 3 Matrix (N = 1,250)</div>
+          <div class="dataset-desc">Ransomware, Phishing, DDoS, Insider Threat against breach severity. Severe association.</div>
+        </button>
+
+        <!-- Preset 2: Hardware Vendors -->
+        <button class="dataset-card-btn" data-dataset="hardware_vendors">
+          <div class="dataset-card-header">
+            <span class="dataset-card-title">Hardware Vendor vs. Exploit</span>
+            <span class="dataset-badge indep">Independent</span>
+          </div>
+          <div class="mono" style="font-size: 0.76rem; color: var(--status-completed-text);">3 × 3 Matrix (N = 900)</div>
+          <div class="dataset-desc">Firewall hardware vendor vs attack vulnerability class. Exhibits true statistical independence.</div>
+        </button>
+
+        <!-- Preset 3: Clinical Trial (2x2) -->
+        <button class="dataset-card-btn" data-dataset="clinical_trial">
+          <div class="dataset-card-header">
+            <span class="dataset-card-title">Clinical Drug Trial</span>
+            <span class="dataset-badge dep">Dependent</span>
+          </div>
+          <div class="mono" style="font-size: 0.76rem; color: var(--accent-primary);">2 × 2 Matrix (N = 500)</div>
+          <div class="dataset-desc">Therapeutic drug treatment vs recovery rate. Classic $2 \times 2$ epidemiological trial.</div>
+        </button>
+
+        <!-- Preset 4: Education vs Tech -->
+        <button class="dataset-card-btn" data-dataset="education_tech">
+          <div class="dataset-card-header">
+            <span class="dataset-card-title">Academic Field vs. Learning</span>
+            <span class="dataset-badge dep">Moderate</span>
+          </div>
+          <div class="mono" style="font-size: 0.76rem; color: var(--accent-primary);">4 × 3 Matrix (N = 800)</div>
+          <div class="dataset-desc">Student academic discipline vs preferred pedagogical modality. Moderate correlation.</div>
+        </button>
+      </div>
+
+      <!-- Custom Input Drawer (Collapsible) -->
+      <div id="customInputBox" class="custom-input-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);">
+            Paste Bivariate Pairs (X, Y) or Contingency Count Matrix:
+          </label>
+          <span style="font-size: 0.74rem; color: var(--text-muted);">Format: "ValueX, ValueY" per line OR "RowLabel, C1, C2, ..."</span>
+        </div>
+        <textarea id="txtCustomData" class="custom-textarea" placeholder="Phishing, Critical&#10;Phishing, Moderate&#10;Ransomware, Critical&#10;DDoS, Low"></textarea>
+        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+          <button id="btnParseCustom" class="tab-pill active" style="border-radius: var(--radius-sm); padding: 5px 14px;">Parse & Calculate</button>
+        </div>
+      </div>
+
+      <!-- Table View Mode Tabs -->
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+        <span style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">
+          Contingency Display Mode:
+        </span>
+        <div class="tab-pills-row" style="margin-bottom: 0;">
+          <button class="tab-pill active" data-view="observed">Observed Counts ($O_{ij}$)</button>
+          <button class="tab-pill" data-view="expected">Expected ($E_{ij}$ under $H_0$)</button>
+          <button class="tab-pill" data-view="row_cond">Row Conditionals ($P(Y \mid X)$)</button>
+          <button class="tab-pill" data-view="col_cond">Col Conditionals ($P(X \mid Y)$)</button>
+          <button class="tab-pill" data-view="residuals">Pearson Residuals ($r_{ij}$)</button>
+        </div>
+      </div>
+
+      <!-- Programmatically Built Contingency Table Container -->
+      <div class="contingency-table-wrapper">
+        <table id="contingencyTable" class="contingency-table">
+          <!-- Dynamically populated via JS engine -->
+        </table>
+      </div>
+
+      <!-- Statistical Summary Metrics Grid -->
+      <div class="stats-summary-grid">
+        
+        <!-- Stat 1: Chi-Square Statistic -->
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Chi-Square ($\chi^2$)</span>
+            <span class="mono">Test Stat</span>
+          </div>
+          <div class="stat-box-value" id="statChiSquare">0.00</div>
+          <div class="stat-box-sub">$\sum (O_{ij} - E_{ij})^2 / E_{ij}$</div>
+        </div>
+
+        <!-- Stat 2: Degrees of Freedom -->
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Degrees of Freedom</span>
+            <span class="mono">df</span>
+          </div>
+          <div class="stat-box-value" id="statDf">0</div>
+          <div class="stat-box-sub">$(r - 1)(c - 1)$</div>
+        </div>
+
+        <!-- Stat 3: p-value -->
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>$p$-value</span>
+            <span class="mono">$P(\chi^2 \ge \chi^2_{\text{obs}})$</span>
+          </div>
+          <div class="stat-box-value" id="statPValue">0.0000</div>
+          <div class="stat-box-sub" id="statPValueSub">Upper tail probability</div>
+        </div>
+
+        <!-- Stat 4: Critical Value -->
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Critical $\chi^2_{0.05}$</span>
+            <span class="mono">$\alpha = 0.05$</span>
+          </div>
+          <div class="stat-box-value" id="statCritVal">0.00</div>
+          <div class="stat-box-sub">Rejection threshold</div>
+        </div>
+
+        <!-- Stat 5: Cramér's V -->
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Cramér's V</span>
+            <span class="mono">Effect Size</span>
+          </div>
+          <div class="stat-box-value" id="statCramersV">0.00</div>
+          <div class="stat-box-sub" id="statEffectRating">Association strength</div>
+        </div>
+
+        <!-- Stat 6: Sample Size -->
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Sample Size</span>
+            <span class="mono">Grand Total $N$</span>
+          </div>
+          <div class="stat-box-value" id="statSampleSize">0</div>
+          <div class="stat-box-sub" id="statCochranSub">Cochran validity check</div>
+        </div>
+      </div>
+
+      <!-- Decision Banner -->
+      <div id="decisionBanner" class="decision-banner">
+        <div>
+          <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 4px;">
+            Statistical Hypothesis Test Decision ($\alpha = 0.05$)
+          </div>
+          <div id="decisionText" style="font-size: 0.96rem; font-weight: 700; color: var(--text-main);">
+            Evaluating dataset independence...
+          </div>
+        </div>
+        <div id="decisionBadge" class="decision-badge">
+          Evaluating
+        </div>
+      </div>
+
+      <!-- Dual Visualizations Grid -->
+      <div class="dual-canvas-grid">
+        
+        <!-- Canvas Card 1: Heatmap of Pearson Residuals -->
+        <div class="canvas-card">
+          <div class="canvas-header">
+            <span class="canvas-title">Association Heatmap & Standardized Residuals</span>
+            <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);">$r_{ij} = (O_{ij} - E_{ij}) / \sqrt{E_{ij}}$</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvasHeatmap" class="viz-canvas"></canvas>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">
+            <strong style="color: var(--blue-pos, #38bdf8);">Blue (+):</strong> Observed exceeds independence expectation ($O > E$).<br>
+            <strong style="color: var(--red-neg, #f87171);">Red (−):</strong> Observed is significantly depleted ($O < E$). Neutral cells conform to independence.
+          </div>
+        </div>
+
+        <!-- Canvas Card 2: Chi-Square Density & Rejection Region -->
+        <div class="canvas-card">
+          <div class="canvas-header">
+            <span class="canvas-title">$\chi^2(df)$ Distribution & Rejection Boundary</span>
+            <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);">Asymptotic Sampling Distribution</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvasChiDist" class="viz-canvas"></canvas>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">
+            Theoretical $\chi^2$ density under $H_0$. Red shaded zone marks the $\alpha = 0.05$ rejection region. Vertical bar indicates the sample test statistic.
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         THEORETICAL FRAMEWORK & RIGOROUS CONCEPTS
+         ========================================================================= -->
+    <section class="theory-section" aria-label="Theoretical Framework">
+      
+      <!-- Theory Card 1: Concepts of Statistical Independence -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+            <path d="M2 12h20"></path>
+          </svg>
+          1. The Theoretical Concept of Statistical Independence
+        </h3>
+        <p>
+          In probability theory, two random variables $X$ and $Y$ are <strong>statistically independent</strong> (denoted $X \perp Y$) if knowledge about the occurrence or value of one variable conveys zero information about the probability distribution of the other.
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Formal Probability Definition</div>
+          $$P(X = x_i \cap Y = y_j) = P(X = x_i) \cdot P(Y = y_j) \quad \forall i, j$$
+        </div>
+
+        <p>
+          Equivalently, independence holds if and only if all <strong>conditional distributions</strong> equal their respective <strong>marginal distributions</strong>:
+        </p>
+        <ul style="margin: 0 0 12px 24px; font-size: 0.92rem; line-height: 1.68;">
+          <li>
+            <strong>Row Invariance:</strong> $P(Y = y_j \mid X = x_i) = P(Y = y_j)$ for all rows $i$. Knowing that $X = x_i$ does not alter the likelihood of $Y$.
+          </li>
+          <li>
+            <strong>Column Invariance:</strong> $P(X = x_i \mid Y = y_j) = P(X = x_i)$ for all columns $j$. Knowing that $Y = y_j$ does not alter the likelihood of $X$.
+          </li>
+        </ul>
+        <p>
+          In a sample contingency table of size $r \times c$, marginal frequencies are computed by summing across rows and columns:
+          $R_i = \sum_{j=1}^c O_{ij}$, $C_j = \sum_{i=1}^r O_{ij}$, and $N = \sum_{i=1}^r R_i$.
+        </p>
+      </article>
+
+      <!-- Theory Card 2: Expected Counts & Pearson's Chi-Square Test -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          2. Expected Frequencies & Pearson's $\chi^2$ Test Statistic
+        </h3>
+        <p>
+          Under the null hypothesis $H_0: X \perp Y$ (independence), the joint probability factors as $p_{ij} = p_{i\cdot} \cdot p_{\cdot j}$. Substituting sample estimators $\hat{p}_{i\cdot} = R_i / N$ and $\hat{p}_{\cdot j} = C_j / N$, the <strong>expected frequency</strong> in cell $(i, j)$ is:
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Equation 1: Expected Cell Frequency Under Independence</div>
+          $$E_{ij} = N \cdot \hat{p}_{i\cdot} \cdot \hat{p}_{\cdot j} = N \cdot \left(\frac{R_i}{N}\right) \left(\frac{C_j}{N}\right) = \frac{R_i \cdot C_j}{N}$$
+        </div>
+
+        <p>
+          Karl Pearson (1900) proved that the aggregate discrepancy between observed counts $O_{ij}$ and expected counts $E_{ij}$ follows asymptotically a Chi-Square distribution:
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Equation 2: Pearson's Chi-Square Statistic & Asymptotic Distribution</div>
+          $$\chi^2 = \sum_{i=1}^r \sum_{j=1}^c \frac{(O_{ij} - E_{ij})^2}{E_{ij}} \xrightarrow{d} \chi^2_{(r - 1)(c - 1)} \quad \text{as } N \to \infty$$
+        </div>
+
+        <ul style="margin: 0 0 12px 24px; font-size: 0.92rem; line-height: 1.68;">
+          <li>
+            <strong>Degrees of Freedom $df = (r - 1)(c - 1)$:</strong> In an $r \times c$ table with fixed marginal sums, once $(r - 1)$ row probabilities and $(c - 1)$ column probabilities are estimated, only $(r - 1)(c - 1)$ interior cells are free to vary.
+          </li>
+          <li>
+            <strong>Cochran's Applicability Condition (1954):</strong> The continuous $\chi^2$ approximation is valid provided that no cell has $E_{ij} < 1$ and at most $20\%$ of cells have $E_{ij} < 5$.
+          </li>
+          <li>
+            <strong>Decision Rule:</strong> If $p = P(\chi^2_{df} \ge \chi^2_{\text{obs}}) < \alpha$ (typically $\alpha = 0.05$), we reject $H_0$ and conclude that $X$ and $Y$ are statistically dependent.
+          </li>
+        </ul>
+      </article>
+
+      <!-- Theory Card 3: Association vs. Causality -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          3. Interpreting Results: Statistical Association vs. Causality
+        </h3>
+        <p>
+          A statistically significant rejection of $H_0$ demonstrates <strong>statistical dependence (association)</strong>, meaning that knowledge of $X$ enables better prediction of $Y$. However:
+        </p>
+        
+        <div class="math-callout" style="border-left-color: #ef4444;">
+          <div class="math-callout-title" style="color: #ef4444;">Fundamental Epistemological Principle</div>
+          $$\text{Statistical Association } \not\implies \text{Causality}$$
+          $$P(Y \mid X) \ne P(Y \mid do(X))$$
+        </div>
+
+        <p>
+          Observational contingency tables alone cannot prove that changing $X$ will cause a change in $Y$, because statistical association can emerge from three distinct structural mechanisms:
+        </p>
+        <ul style="margin: 0 0 12px 24px; font-size: 0.92rem; line-height: 1.68;">
+          <li>
+            <strong>1. Confounding (Common Cause):</strong> A third unobserved lurking variable $Z$ influences both $X$ and $Y$ ($X \leftarrow Z \rightarrow Y$). For example, ice cream sales and drowning rates are strongly correlated ($p < 0.001$), but the actual causal driver is ambient summer temperature ($Z$).
+          </li>
+          <li>
+            <strong>2. Reverse Causation:</strong> The causal arrow flows in the opposite direction ($Y \rightarrow X$). A contingency table between disease symptoms ($X$) and medical treatments ($Y$) reveals dependence, but the disease causes the treatment, not vice-versa.
+          </li>
+          <li>
+            <strong>3. Selection / Collider Conditioning (Berkson's Paradox):</strong> Conditioning on a common consequence or restricted sample population ($X \rightarrow C \leftarrow Y$) creates a spurious statistical dependence between two entirely independent factors.
+          </li>
+        </ul>
+        <p>
+          <strong>Conclusion:</strong> To transition from empirical association ($P(Y \mid X)$) to true causal inference ($P(Y \mid do(X))$), one must either conduct a <strong>Randomized Controlled Trial (RCT)</strong> to sever all confounding backdoors, or employ Judea Pearl's <strong>do-calculus / causal DAG framework</strong> with rigorous adjustment for identified confounders.
+        </p>
+      </article>
+
+    </section>
+
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div class="footer-text">
+        <p>&copy; 2026/2027 Emanuele Orlandi &bull; Master's Degree in Computer Science & Engineering</p>
+        <p class="footer-sub">Sapienza University of Rome &bull; Advanced Statistics & Data Science Laboratory</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/LeleOrlandi02/StatisticsHomework26-27" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub Repository</a>
+        <a href="index.html" class="footer-link">Portfolio Index</a>
+        <a href="homework1.html" class="footer-link">Homework 1 (ECC)</a>
+        <a href="homework2.html" class="footer-link">Homework 2 (Ethereum Pipeline)</a>
+        <a href="homework3.html" class="footer-link">Homework 3 (Cryptanalysis)</a>
+        <a href="homework4.html" class="footer-link">Homework 4 (Stochastic Processes)</a>
+        <a href="homework5.html" class="footer-link">Homework 5 (Welford &amp; Sampling)</a>
+        <a href="homework6.html" class="footer-link">Homework 6 (Integration &amp; Normal CDF)</a>
+        <a href="homework7.html" class="footer-link">Homework 7 (Statistical Independence)</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script Modules -->
+  <script src="script.js"></script>
+  <script src="homework7.js"></script>
+
+  <!-- Interactive Workbench Controller -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initHomework7();
+    });
+
+    function initHomework7() {
+      const H = window.Hw7Engine;
+      if (!H) {
+        console.error('Hw7Engine not loaded');
+        return;
+      }
+
+      // State
+      let currentDataset = H.PRESET_DATASETS.cybersecurity;
+      let currentAnalysis = H.analyzeContingencyTable(currentDataset);
+      let activeViewMode = 'observed'; // 'observed', 'expected', 'row_cond', 'col_cond', 'residuals'
+
+      // DOM Elements
+      const contingencyTable = document.getElementById('contingencyTable');
+      const statChiSquare = document.getElementById('statChiSquare');
+      const statDf = document.getElementById('statDf');
+      const statPValue = document.getElementById('statPValue');
+      const statPValueSub = document.getElementById('statPValueSub');
+      const statCritVal = document.getElementById('statCritVal');
+      const statCramersV = document.getElementById('statCramersV');
+      const statEffectRating = document.getElementById('statEffectRating');
+      const statSampleSize = document.getElementById('statSampleSize');
+      const statCochranSub = document.getElementById('statCochranSub');
+
+      const decisionBanner = document.getElementById('decisionBanner');
+      const decisionText = document.getElementById('decisionText');
+      const decisionBadge = document.getElementById('decisionBadge');
+
+      const canvasHeatmap = document.getElementById('canvasHeatmap');
+      const canvasChiDist = document.getElementById('canvasChiDist');
+
+      const customInputBox = document.getElementById('customInputBox');
+      const btnToggleCustom = document.getElementById('btnToggleCustom');
+      const txtCustomData = document.getElementById('txtCustomData');
+      const btnParseCustom = document.getElementById('btnParseCustom');
+
+      // 1. Render Table Matrix
+      function renderTable() {
+        if (!currentAnalysis) return;
+        const A = currentAnalysis;
+        const { r, c, rows, cols, observed, expected, rowConditionals, colConditionals, pearsonResiduals, chiSquareCells, rowTotals, colTotals, grandTotal } = A;
+
+        let html = '<thead><tr>';
+        html += `<th class="corner-header">${A.variableX} \\ ${A.variableY}</th>`;
+        for (let j = 0; j < c; j++) {
+          html += `<th>${cols[j]}</th>`;
+        }
+        html += `<th class="margin-header">Row Total ($R_i$)</th></tr></thead><tbody>`;
+
+        for (let i = 0; i < r; i++) {
+          html += `<tr><td class="row-label">${rows[i]}</td>`;
+          for (let j = 0; j < c; j++) {
+            const O = observed[i][j];
+            const E = expected[i][j];
+            const rCond = (rowConditionals[i][j] * 100).toFixed(1);
+            const cCond = (colConditionals[i][j] * 100).toFixed(1);
+            const res = pearsonResiduals[i][j];
+            const cellChi = chiSquareCells[i][j];
+
+            let primaryVal = '';
+            let subVal = '';
+
+            if (activeViewMode === 'observed') {
+              primaryVal = `${O}`;
+              subVal = `Exp: ${E.toFixed(1)}`;
+            } else if (activeViewMode === 'expected') {
+              primaryVal = `${E.toFixed(2)}`;
+              subVal = `Obs: ${O}`;
+            } else if (activeViewMode === 'row_cond') {
+              primaryVal = `${rCond}%`;
+              subVal = `(${O} / ${rowTotals[i]})`;
+            } else if (activeViewMode === 'col_cond') {
+              primaryVal = `${cCond}%`;
+              subVal = `(${O} / ${colTotals[j]})`;
+            } else if (activeViewMode === 'residuals') {
+              const sign = res >= 0 ? '+' : '';
+              primaryVal = `${sign}${res.toFixed(2)}σ`;
+              subVal = `χ² contrib: ${cellChi.toFixed(2)}`;
+            }
+
+            html += `<td><span class="cell-val-primary">${primaryVal}</span><span class="cell-val-sub">${subVal}</span></td>`;
+          }
+
+          // Row Total cell
+          const rowPct = ((rowTotals[i] / grandTotal) * 100).toFixed(1);
+          html += `<td class="margin-cell"><span class="cell-val-primary">${rowTotals[i]}</span><span class="cell-val-sub">${rowPct}% of N</span></td></tr>`;
+        }
+
+        // Col Totals Footer Row
+        html += `</tbody><tfoot><tr><td class="row-label" style="font-weight:700;">Col Total ($C_j$)</td>`;
+        for (let j = 0; j < c; j++) {
+          const colPct = ((colTotals[j] / grandTotal) * 100).toFixed(1);
+          html += `<td class="margin-cell"><span class="cell-val-primary">${colTotals[j]}</span><span class="cell-val-sub">${colPct}% of N</span></td>`;
+        }
+        html += `<td class="grand-total-cell"><span class="cell-val-primary">${grandTotal}</span><span class="cell-val-sub">Grand Total N</span></td></tr></tfoot>`;
+
+        contingencyTable.innerHTML = html;
+      }
+
+      // 2. Update Stats & Decision
+      function updateStats() {
+        if (!currentAnalysis) return;
+        const A = currentAnalysis;
+
+        statChiSquare.textContent = A.chiSquare.toFixed(2);
+        statDf.textContent = `${A.df}`;
+        statPValue.textContent = A.pValue < 1e-4 ? A.pValue.toExponential(3) : A.pValue.toFixed(4);
+        statCritVal.textContent = A.criticalValue.toFixed(2);
+        statCramersV.textContent = A.cramersV.toFixed(3);
+        statEffectRating.textContent = `${A.effectStrength} association`;
+        statSampleSize.textContent = `${A.grandTotal}`;
+
+        // Cochran condition check
+        if (A.satisfiesCochran) {
+          statCochranSub.textContent = `Cochran rule OK (all E >= 1, min: ${A.minExpected.toFixed(1)})`;
+          statCochranSub.style.color = 'var(--text-muted)';
+        } else {
+          statCochranSub.textContent = `Warning: ${A.pctExpectedUnder5.toFixed(0)}% cells have E < 5`;
+          statCochranSub.style.color = '#f59e0b';
+        }
+
+        // Decision banner
+        if (A.isSignificant) {
+          decisionBanner.className = 'decision-banner reject';
+          decisionText.innerHTML = `<strong>Reject $H_0$:</strong> Statistically significant association detected ($\chi^2 = ${A.chiSquare.toFixed(2)} > \chi^2_{crit} = ${A.criticalValue.toFixed(2)}$, $p < ${A.alpha}$). The variables <strong>${A.variableX}</strong> and <strong>${A.variableY}</strong> are dependent.`;
+          decisionBadge.className = 'decision-badge reject';
+          decisionBadge.textContent = 'Dependent (Reject H₀)';
+        } else {
+          decisionBanner.className = 'decision-banner accept';
+          decisionText.innerHTML = `<strong>Fail to Reject $H_0$:</strong> Insufficient evidence of association ($\chi^2 = ${A.chiSquare.toFixed(2)} \le \chi^2_{crit} = ${A.criticalValue.toFixed(2)}$, $p = ${A.pValue.toFixed(3)} \ge ${A.alpha}$). Consistent with statistical independence.`;
+          decisionBadge.className = 'decision-badge accept';
+          decisionBadge.textContent = 'Independent (Fail to Reject H₀)';
+        }
+
+        // Reprocess MathJax in banner if ready
+        if (window.MathJax && MathJax.typesetPromise) {
+          MathJax.typesetPromise([decisionText]).catch(() => {});
+        }
+      }
+
+      // 3. Render Visualizations
+      function renderVisualizations() {
+        if (!currentAnalysis) return;
+        H.renderHeatmapCanvas(canvasHeatmap, currentAnalysis);
+        H.renderChiSquareCanvas(canvasChiDist, currentAnalysis);
+      }
+
+      function updateAll() {
+        currentAnalysis = H.analyzeContingencyTable(currentDataset);
+        renderTable();
+        updateStats();
+        renderVisualizations();
+      }
+
+      // Event: Dataset Preset Selection
+      document.querySelectorAll('.dataset-card-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.dataset-card-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const key = btn.dataset.dataset;
+          if (H.PRESET_DATASETS[key]) {
+            currentDataset = H.PRESET_DATASETS[key];
+            updateAll();
+          }
+        });
+      });
+
+      // Event: View Mode Tabs
+      document.querySelectorAll('.tab-pills-row .tab-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.tab-pills-row .tab-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          activeViewMode = pill.dataset.view;
+          renderTable();
+        });
+      });
+
+      // Event: Toggle Custom Input Drawer
+      btnToggleCustom.addEventListener('click', () => {
+        customInputBox.classList.toggle('open');
+      });
+
+      // Event: Parse Custom Data
+      btnParseCustom.addEventListener('click', () => {
+        const text = txtCustomData.value;
+        const parsed = H.parseRawData(text);
+        if (parsed) {
+          currentDataset = parsed;
+          document.querySelectorAll('.dataset-card-btn').forEach(b => b.classList.remove('active'));
+          updateAll();
+          customInputBox.classList.remove('open');
+        } else {
+          alert('Could not parse bivariate data. Please ensure lines have format "ValueX, ValueY" or provide a valid CSV contingency matrix.');
+        }
+      });
+
+      // Event: Window Resize for Hi-DPI Canvases
+      window.addEventListener('resize', () => {
+        renderVisualizations();
+      });
+
+      // Initial Run
+      updateAll();
+    }
+  </script>
+</body>
+</html>

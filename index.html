@@ -93,7 +93,7 @@
             <span class="metric-label">Completed</span>
             <span class="metric-icon" style="background: var(--status-completed-bg); color: var(--status-completed-text);">✓</span>
           </div>
-          <div class="metric-val" id="statCompleted">6</div>
+          <div class="metric-val" id="statCompleted">7</div>
           <div class="metric-sub">Submitted & interactive</div>
         </div>
 
@@ -111,7 +111,7 @@
             <span class="metric-label">Total Curriculum</span>
             <span class="metric-icon" style="background: rgba(99, 102, 241, 0.12); color: var(--accent-primary);">📚</span>
           </div>
-          <div class="metric-val" id="statTotal">6</div>
+          <div class="metric-val" id="statTotal">7</div>
           <div class="metric-sub">Active homework modules</div>
         </div>
 
@@ -436,6 +436,54 @@
         </div>
       </article>
 
+      <!-- ==========================================
+           HOMEWORK 7 (COMPLETED)
+           ========================================== -->
+      <article class="hw-card completed" data-status="completed">
+        <div class="hw-card-top">
+          <span class="hw-number-badge">HMWK 07</span>
+          <span class="hw-status-badge status-done">
+            <span class="pulse-dot"></span> Completed
+          </span>
+        </div>
+
+        <h2 class="hw-card-title">Statistical Independence &amp; Contingency Table Analysis</h2>
+        <h3 class="hw-card-subtitle">Bivariate Distributions &bull; Marginal &amp; Conditional Frequencies &bull; Pearson's Chi-Square Test &bull; Association vs. Causality</h3>
+        
+        <p class="hw-card-desc">
+          Programmatic contingency table engine for arbitrary bivariate datasets $(X, Y)$. Calculation of marginal totals, row and column conditional frequencies, expected frequencies under independence, Pearson's $\chi^2$ test statistic with exact $p$-value derivation, and epistemological distinction between statistical association and causality.
+        </p>
+
+        <ul class="hw-highlights">
+          <li>Programmatic contingency table builder: marginal distributions, row/column conditional relative frequencies, and Pearson residuals</li>
+          <li>Expected frequencies under independence: $E_{ij} = \frac{R_i C_j}{N}$ with Cochran applicability verification ($E_{ij} \ge 5$)</li>
+          <li>Hypothesis testing: Pearson's $\chi^2$ test, exact $p$-value via regularized incomplete gamma function, and Cramér's $V$ effect size</li>
+          <li>Hi-DPI visual laboratory: Association heatmap with signed standardized residuals ($O &gt; E$ vs $O &lt; E$) and $\chi^2(df)$ sampling density with rejection region</li>
+          <li>Rigorous theoretical framework: probabilistic independence criteria and in-depth distinction between association and causality (confounders, reverse causation, collider bias)</li>
+        </ul>
+
+        <div class="hw-tags">
+          <span class="hw-tag">Statistical Independence</span>
+          <span class="hw-tag">Contingency Tables</span>
+          <span class="hw-tag">Marginal Frequencies</span>
+          <span class="hw-tag">Conditional Distributions</span>
+          <span class="hw-tag">Pearson Chi-Square</span>
+          <span class="hw-tag">p-Value Derivation</span>
+          <span class="hw-tag">Cramér's V</span>
+          <span class="hw-tag">Causality vs Association</span>
+        </div>
+
+        <div class="hw-card-footer">
+          <a href="homework7.html" class="btn-primary-action" id="openHw7">
+            <span>Open Interactive Homework</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      </article>
+
       <!-- Empty State for Live Search -->
       <div class="empty-state" id="emptyState">
         <div class="empty-icon">🔍</div>
@@ -461,6 +509,9 @@
         <a href="homework2.html" class="footer-link">Homework 2 (Ethereum Pipeline)</a>
         <a href="homework3.html" class="footer-link">Homework 3 (Cryptanalysis)</a>
         <a href="homework4.html" class="footer-link">Homework 4 (Stochastic Processes)</a>
+        <a href="homework5.html" class="footer-link">Homework 5 (Welford &amp; Sampling)</a>
+        <a href="homework6.html" class="footer-link">Homework 6 (Integration &amp; Normal CDF)</a>
+        <a href="homework7.html" class="footer-link">Homework 7 (Statistical Independence)</a>
       </div>
     </div>
   </footer>
