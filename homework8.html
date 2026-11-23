@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Homework 8: Modes of Convergence, Scaling Laws & Bayesian Statistical Inference. Mathematical comparative analysis of stochastic convergence modes (almost sure, in probability, L2, in distribution), the ubiquity of the sqrt(n) normalization in LLN and CLT, and the epistemology of Bayesian inference from prior to posterior.">
+  <meta name="author" content="Emanuele Orlandi">
+  <title>HMWK 8 — Modes of Convergence & Bayesian Inference | Statistics Portfolio 2026/2027</title>
+
+  <!-- Global Design System -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- MathJax Configuration for LaTeX compilation -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      chtml: {
+        fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2'
+      },
+      startup: {
+        pageReady: () => {
+          return MathJax.startup.defaultPageReady().then(() => {
+            console.log('MathJax ready in homework8');
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    /* Dedicated Custom Styles for Homework 8 - Harmonized with Global Design System */
+    .hw8-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+    }
+
+    .nav-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: var(--transition-fast);
+    }
+
+    .nav-back-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-primary);
+      color: var(--text-main);
+    }
+
+    /* Exercise Header Ribbon */
+    .exercise-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(99, 102, 241, 0.12);
+      color: var(--accent-primary);
+      margin-bottom: 12px;
+    }
+
+    /* Workbench / Card Blocks */
+    .workbench-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .workbench-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .workbench-title-group h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .workbench-title-group p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Mode & Tab Switchers */
+    .tab-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-pill {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+
+    .tab-pill:hover {
+      color: var(--text-main);
+      border-color: var(--accent-primary);
+    }
+
+    .tab-pill.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+
+    /* Controls Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .control-val-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    /* Range Sliders */
+    .range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border-subtle);
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    /* Stats Summary Grid */
+    .stats-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-box-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stat-box-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-box-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Status Indicator Badges */
+    .regime-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .regime-badge.stable {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+    }
+
+    .regime-badge.degenerate {
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--accent-primary);
+    }
+
+    .regime-badge.divergent {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
+
+    /* Canvas Containers */
+    .canvas-wrapper {
+      width: 100%;
+      height: 340px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      position: relative;
+      margin-top: 14px;
+    }
+
+    .viz-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Theory Cards */
+    .theory-section {
+      margin-top: 36px;
+    }
+
+    .theory-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theory-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theory-card p {
+      font-size: 0.93rem;
+      line-height: 1.68;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .theory-card ul {
+      margin: 0 0 14px 22px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .theory-card li {
+      margin-bottom: 6px;
+    }
+
+    .theory-card strong {
+      color: var(--text-main);
+    }
+
+    /* Math Callout Card with High Contrast Formula Laying */
+    .math-callout {
+      background: var(--bg-secondary);
+      border-left: 4px solid var(--accent-primary);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 16px 20px;
+      margin: 16px 0;
+      font-size: 0.95rem;
+      overflow-x: auto;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .math-callout-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 8px;
+    }
+
+    /* Hierarchy Comparison Grid */
+    .hierarchy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .hierarchy-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hierarchy-card-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hierarchy-card-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Light Effect -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="ambient-blob ambient-blob-1"></div>
+    <div class="ambient-blob ambient-blob-2"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <nav class="site-nav" aria-label="Main Navigation">
+    <div class="container nav-content">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <a href="index.html" class="nav-back-btn" title="Back to Portfolio Index">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back to Portfolio</span>
+        </a>
+
+        <a href="index.html" class="nav-brand" style="margin-left: 4px;">
+          <span class="brand-title">Statistics Laboratory</span>
+          <span class="brand-subtitle">Homework 8 &bull; 2026/2027</span>
+        </a>
+      </div>
+
+      <div class="nav-actions">
+        <div class="nav-badge-author">
+          <span>Student:</span>
+          <strong>Emanuele Orlandi</strong>
+          <span class="mono">#2021953</span>
+        </div>
+
+        <a href="https://github.com/LeleOrlandi02/StatisticsHomework26-27" target="_blank" rel="noopener noreferrer" class="github-link-btn" title="View GitHub Repository" aria-label="GitHub Repository">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+        </a>
+
+        <button id="themeToggleBtn" class="theme-toggle-btn" aria-label="Toggle Dark/Light Mode" title="Toggle theme">
+          <svg class="theme-icon-light" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="theme-icon-dark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="hw8-container">
+    
+    <!-- Hero Header -->
+    <header class="hero-section" style="padding: 28px 0 32px;">
+      <div class="hero-pill">
+        <span class="hero-pill-dot"></span>
+        <span>Course of Statistics &bull; Homework 8 &bull; 2026/2027</span>
+      </div>
+
+      <h1 class="hero-title">
+        Modes of Convergence, Scaling Laws <br>
+        <span class="gradient-text">& Bayesian Statistical Inference</span>
+      </h1>
+
+      <p class="hero-description">
+        Comprehensive theoretical and empirical investigation of the hierarchy of stochastic convergence modes, the variance additivity mechanics behind the universal $\sqrt{n}$ scaling law, and the exact epistemological foundation of Bayesian inference from prior probability and likelihood to posterior updating.
+      </p>
+    </header>
+
+    <!-- =========================================================================
+         INTERACTIVE WORKBENCH 1: CONVERGENCE MODES & SCALING SIMULATOR
+         ========================================================================= -->
+    <section class="workbench-card" aria-label="Convergence Scaling Laboratory">
+      
+      <div class="workbench-header">
+        <div class="workbench-title-group">
+          <div class="exercise-ribbon">Pillar 1 &bull; Simulation Laboratory</div>
+          <h2>Stochastic Convergence & the $\sqrt{n}$ Scaling Mechanism</h2>
+          <p>Investigate sample trajectory behavior of $\frac{S_n - n\mu}{n^\alpha}$ under varying normalization exponents $\alpha \in [0, 1]$.</p>
+        </div>
+
+        <div id="badgeRegime" class="regime-badge stable">
+          CLT Scaling: α = 0.5 (√n)
+        </div>
+      </div>
+
+      <!-- Exponent Preset Pills -->
+      <div class="tab-pills-row">
+        <span style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); align-self: center; margin-right: 4px;">
+          Scaling Regimes:
+        </span>
+        <button class="tab-pill active" data-alpha="0.5">★ Central Limit Regime ($\alpha = 0.5 \leftrightarrow \sqrt{n}$)</button>
+        <button class="tab-pill" data-alpha="1.0">Law of Large Numbers ($\alpha = 1.0 \leftrightarrow n$)</button>
+        <button class="tab-pill" data-alpha="0.0">Unscaled Random Walk ($\alpha = 0.0 \leftrightarrow 1$)</button>
+        <button class="tab-pill" data-alpha="0.25">Sub-Diffusive ($\alpha = 0.25$)</button>
+        <button class="tab-pill" data-alpha="0.75">Super-Diffusive ($\alpha = 0.75$)</button>
+      </div>
+
+      <!-- Controls Grid -->
+      <div class="controls-grid">
+        
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>Exponent Exponent $\alpha$</span>
+            <span class="control-val-badge" id="valAlpha">α = 0.50</span>
+          </div>
+          <input type="range" class="range-slider" id="sliderAlpha" min="0" max="1" step="0.05" value="0.5">
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">Controls denominator $n^\alpha$</div>
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>Sample Steps $n$</span>
+            <span class="control-val-badge" id="valN">n = 500</span>
+          </div>
+          <input type="range" class="range-slider" id="sliderN" min="50" max="1000" step="50" value="500">
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">Trajectory duration</div>
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>Trajectories $M$</span>
+            <span class="control-val-badge" id="valM">M = 25</span>
+          </div>
+          <input type="range" class="range-slider" id="sliderM" min="5" max="60" step="5" value="25">
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">Monte Carlo sample paths</div>
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>Increment Law</span>
+            <span class="control-val-badge" id="valDist">Rademacher</span>
+          </div>
+          <select id="selectDist" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 5px 8px; font-size: 0.82rem;">
+            <option value="rademacher">Rademacher (X = ±1, σ² = 1.0)</option>
+            <option value="bernoulli">Bernoulli (p = 0.5, σ² = 0.25)</option>
+            <option value="uniform">Uniform [0, 1] (σ² = 1/12)</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- Stats Summary Grid -->
+      <div class="stats-summary-grid">
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Denominator</span>
+            <span class="mono">Scale</span>
+          </div>
+          <div class="stat-box-value" id="statScaleLabel">n^0.50 (√n)</div>
+          <div class="stat-box-sub">Current normalization divisor</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Empirical Var</span>
+            <span class="mono">Var(X_n)</span>
+          </div>
+          <div class="stat-box-value" id="statEmpVar">1.00</div>
+          <div class="stat-box-sub">Variance across trajectories at step n</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Theoretical Var</span>
+            <span class="mono">n^(1-2α)·σ²</span>
+          </div>
+          <div class="stat-box-value" id="statTheoVar">1.00</div>
+          <div class="stat-box-sub">Exact analytical asymptotic variance</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Asymptotic Behavior</span>
+            <span class="mono">n → ∞</span>
+          </div>
+          <div class="stat-box-value" id="statRegimeType" style="font-size: 1.05rem;">Stable CLT Limit</div>
+          <div class="stat-box-sub" id="statRegimeDesc">Finite, non-zero variance limit</div>
+        </div>
+      </div>
+
+      <!-- Trajectory Canvas -->
+      <div class="canvas-wrapper">
+        <canvas id="canvasConvergence" class="viz-canvas"></canvas>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         INTERACTIVE WORKBENCH 2: BAYESIAN CONJUGATE INFERENCE ENGINE
+         ========================================================================= -->
+    <section class="workbench-card" aria-label="Bayesian Inference Laboratory">
+      
+      <div class="workbench-header">
+        <div class="workbench-title-group">
+          <div class="exercise-ribbon">Pillar 2 &bull; Bayesian Inference Laboratory</div>
+          <h2>Triad of Inference: Prior, Likelihood & Posterior Updating</h2>
+          <p>Observe the continuous transition of subjective prior knowledge into data-driven posterior certainty under the Beta-Binomial conjugate model.</p>
+        </div>
+
+        <div style="font-size: 0.82rem; font-weight: 700; color: var(--accent-primary);" class="mono">
+          p(θ | x) ∝ L(θ; x) · p(θ)
+        </div>
+      </div>
+
+      <!-- Bayesian Preset Pills -->
+      <div class="tab-pills-row">
+        <span style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); align-self: center; margin-right: 4px;">
+          Priors & Experiments:
+        </span>
+        <button class="tab-pill active" data-bayes-preset="flat">Flat / Uniform Prior (Beta(1, 1))</button>
+        <button class="tab-pill" data-bayes-preset="jeffreys">Jeffreys Invariant Prior (Beta(0.5, 0.5))</button>
+        <button class="tab-pill" data-bayes-preset="informative">Strong Optimistic Prior (Beta(16, 4))</button>
+        <button class="tab-pill" data-bayes-preset="tension">Prior vs Data Conflict (Beta(18, 2) vs k/n = 0.2)</button>
+        <button class="tab-pill" data-bayes-preset="asymptotic">Asymptotic Dominance (n = 150)</button>
+      </div>
+
+      <!-- Bayesian Controls Grid -->
+      <div class="controls-grid">
+        
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>Prior Successes $\alpha_0$</span>
+            <span class="control-val-badge" id="valAlpha0">α₀ = 1.0</span>
+          </div>
+          <input type="range" class="range-slider" id="sliderAlpha0" min="0.5" max="25" step="0.5" value="1.0">
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">Prior pseudo-successes</div>
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>Prior Failures $\beta_0$</span>
+            <span class="control-val-badge" id="valBeta0">β₀ = 1.0</span>
+          </div>
+          <input type="range" class="range-slider" id="sliderBeta0" min="0.5" max="25" step="0.5" value="1.0">
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">Prior pseudo-failures</div>
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>Observed Trials $n$</span>
+            <span class="control-val-badge" id="valTrials">n = 20</span>
+          </div>
+          <input type="range" class="range-slider" id="sliderTrials" min="0" max="150" step="1" value="20">
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">Total Bernoulli experiments</div>
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>Observed Successes $k$</span>
+            <span class="control-val-badge" id="valSuccesses">k = 14</span>
+          </div>
+          <input type="range" class="range-slider" id="sliderSuccesses" min="0" max="20" step="1" value="14">
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">Success count (k ≤ n)</div>
+        </div>
+
+      </div>
+
+      <!-- Bayesian Stats Summary Grid -->
+      <div class="stats-summary-grid">
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Prior Mean</span>
+            <span class="mono">E[θ]</span>
+          </div>
+          <div class="stat-box-value" id="statPriorMean">0.500</div>
+          <div class="stat-box-sub">Subjective baseline belief</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Sample Mean (MLE)</span>
+            <span class="mono">k / n</span>
+          </div>
+          <div class="stat-box-value" id="statMle">0.700</div>
+          <div class="stat-box-sub">Frequentist empirical rate</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Posterior Mean</span>
+            <span class="mono">E[θ | D]</span>
+          </div>
+          <div class="stat-box-value" id="statPostMean" style="color: var(--status-completed-text);">0.682</div>
+          <div class="stat-box-sub" id="statPostWeights">Weighted compromise</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>95% Credible Interval</span>
+            <span class="mono">[q0.025, q0.975]</span>
+          </div>
+          <div class="stat-box-value" id="statPostCI" style="font-size: 0.95rem;">[0.485, 0.852]</div>
+          <div class="stat-box-sub">Exact posterior probability bound</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Effective Sample Size</span>
+            <span class="mono">α₀ + β₀ + n</span>
+          </div>
+          <div class="stat-box-value" id="statEss">22.0</div>
+          <div class="stat-box-sub" id="statPriorInfluence">Prior influence: 9.1%</div>
+        </div>
+      </div>
+
+      <!-- Bayesian Distribution Canvas -->
+      <div class="canvas-wrapper">
+        <canvas id="canvasBayesian" class="viz-canvas"></canvas>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         THEORETICAL FRAMEWORK & RIGOROUS MATHEMATICAL DERIVATIONS
+         ========================================================================= -->
+    <section class="theory-section" aria-label="Theoretical Framework">
+      
+      <!-- Theory Card 1: Modes of Convergence -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          1. The Hierarchy of Convergence Modes in Probability Theory
+        </h3>
+        <p>
+          In classical analysis, real sequences converge via the standard metric $|x_n - x| \to 0$. In probability theory, however, random variables are measurable functions $X_n: \Omega \to \mathbb{R}$ defined on a sample space $(\Omega, \mathcal{F}, P)$. Because sequences can disagree across subsets of paths, mathematics requires four fundamental, non-equivalent modes of convergence:
+        </p>
+
+        <div class="hierarchy-grid">
+          <div class="hierarchy-card">
+            <div class="hierarchy-card-title">
+              <span>Almost Sure ($a.s.$)</span>
+              <span class="mono">$X_n \xrightarrow{a.s.} X$</span>
+            </div>
+            <div class="hierarchy-card-desc">
+              Strongest pathwise mode. The set of paths along which pointwise convergence fails has probability zero:
+              $$P\left(\left\{\omega \in \Omega : \lim_{n \to \infty} X_n(\omega) = X(\omega)\right\}\right) = 1$$
+            </div>
+          </div>
+
+          <div class="hierarchy-card">
+            <div class="hierarchy-card-title">
+              <span>Mean-Square ($L^2$)</span>
+              <span class="mono">$X_n \xrightarrow{L^2} X$</span>
+            </div>
+            <div class="hierarchy-card-desc">
+              Convergence in quadratic norm on the Hilbert space $L^2(\Omega, \mathcal{F}, P)$. Vanishing second moment of discrepancy:
+              $$\lim_{n \to \infty} \mathbb{E}\left[|X_n - X|^2\right] = 0$$
+            </div>
+          </div>
+
+          <div class="hierarchy-card">
+            <div class="hierarchy-card-title">
+              <span>In Probability ($P$)</span>
+              <span class="mono">$X_n \xrightarrow{P} X$</span>
+            </div>
+            <div class="hierarchy-card-desc">
+              The probability of encountering any deviation strictly greater than $\epsilon > 0$ decays to zero:
+              $$\forall \epsilon > 0, \quad \lim_{n \to \infty} P\left(|X_n - X| \ge \epsilon\right) = 0$$
+            </div>
+          </div>
+
+          <div class="hierarchy-card">
+            <div class="hierarchy-card-title">
+              <span>In Distribution ($d$)</span>
+              <span class="mono">$X_n \xrightarrow{d} X$</span>
+            </div>
+            <div class="hierarchy-card-desc">
+              Weakest mode. Cumulative distribution functions converge at all continuity points of $F_X$:
+              $$\lim_{n \to \infty} F_{X_n}(t) = F_X(t), \quad \forall t \in \text{Cont}(F_X)$$
+            </div>
+          </div>
+        </div>
+
+        <div class="math-callout">
+          <div class="math-callout-title">The Implication Hierarchy</div>
+          $$\begin{array}{ccc}
+            X_n \xrightarrow{a.s.} X & \implies & X_n \xrightarrow{P} X \implies X_n \xrightarrow{d} X \\
+            & & \Uparrow \\
+            & & X_n \xrightarrow{L^2} X
+          \end{array}$$
+        </div>
+
+        <p><strong>Crucial Non-Implications and Counterexamples:</strong></p>
+        <ul style="margin: 0 0 12px 24px; font-size: 0.92rem; line-height: 1.68;">
+          <li>
+            <strong>$X_n \xrightarrow{P} X \not\implies X_n \xrightarrow{a.s.} X$ (The Typewriter Sequence):</strong> Let $\Omega = [0, 1]$ with uniform Lebesgue measure. Define indicator intervals $I_n$ of width $1/2^k$ sliding across $[0, 1]$. Since $\text{Length}(I_n) \to 0$, $P(|X_n| > 0) \to 0$, so $X_n \xrightarrow{P} 0$. However, for every single $\omega \in [0, 1]$, $X_n(\omega) = 1$ infinitely often, causing $\lim X_n(\omega)$ to oscillate indefinitely between 0 and 1 without converging!
+          </li>
+          <li>
+            <strong>$X_n \xrightarrow{a.s.} X \not\implies X_n \xrightarrow{L^2} X$:</strong> Define $X_n = n \cdot \mathbb{I}_{[0, 1/n]}$ on $[0, 1]$. For any $\omega > 0$, $X_n(\omega) = 0$ for all $n > 1/\omega$, hence $X_n \xrightarrow{a.s.} 0$. Yet $\mathbb{E}[|X_n|^2] = n^2 \cdot \frac{1}{n} = n \to \infty$, completely destroying $L^2$ convergence.
+          </li>
+          <li>
+            <strong>$X_n \xrightarrow{d} X \not\implies X_n \xrightarrow{P} X$:</strong> Let $X \sim \text{Rademacher}(\pm 1)$ and $X_n = -X$. Then $X_n$ and $X$ have identical marginal distributions ($X_n \xrightarrow{d} X$), but $|X_n - X| = 2$ with probability 1, so it never converges in probability!
+          </li>
+        </ul>
+
+        <p><strong>Roles in Fundamental Limit Theorems:</strong></p>
+        <ul style="margin: 0 0 12px 24px; font-size: 0.92rem; line-height: 1.68;">
+          <li>
+            <strong>Weak Law of Large Numbers (Khinchin / Chebyshev):</strong> Asserts convergence <em>in probability</em>: $\bar{X}_n \xrightarrow{P} \mu$.
+          </li>
+          <li>
+            <strong>Strong Law of Large Numbers (Kolmogorov):</strong> Asserts pathwise convergence <em>almost surely</em>: $\bar{X}_n \xrightarrow{a.s.} \mu$.
+          </li>
+          <li>
+            <strong>Central Limit Theorem (Lindeberg-Lévy):</strong> Establishes convergence <em>in distribution</em>: $\frac{\sum_{i=1}^n (X_i - \mu)}{\sigma \sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1)$. Notice that it <em>cannot</em> converge in probability to $\mathcal{N}(0, 1)$ because the limit is an actual non-degenerate random variable, while in-probability limits must share sample-space couplings.
+          </li>
+          <li>
+            <strong>Slutsky’s Theorem & Delta Method:</strong> If $X_n \xrightarrow{d} X$ and $Y_n \xrightarrow{P} c$, then $X_n Y_n \xrightarrow{d} cX$. This critical synthesis allows substituting consistent estimators into pivotal statistics (e.g. replacing unknown $\sigma$ with sample standard deviation $S_n \xrightarrow{P} \sigma$).
+          </li>
+        </ul>
+      </article>
+
+      <!-- Theory Card 2: The sqrt(n) Scaling Law -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          2. The Universal $\sqrt{n}$ Factor & Variance Additivity Mechanics
+        </h3>
+        <p>
+          Across probability theory and inferential statistics, the factor $\sqrt{n}$ ubiquitously governs confidence intervals, standard errors, test statistics, and limit distributions. Why does the square root emerge rather than linear $n$ or any other power?
+        </p>
+
+        <p>
+          The fundamental answer lies in the <strong>additivity of variance for independent random variables</strong> paired with the <strong>quadratic scaling property of variance</strong>:
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">The Fundamental Variance Duality</div>
+          $$\text{1. Independence Additivity: } \quad \text{Var}\left(\sum_{i=1}^n X_i\right) = \sum_{i=1}^n \text{Var}(X_i) = n \sigma^2$$
+          $$\text{2. Quadratic Denominator Scaling: } \quad \text{Var}\left(\frac{Z}{c}\right) = \frac{1}{c^2} \text{Var}(Z)$$
+        </div>
+
+        <p>
+          Consider normalizing the centered sum $S_n - n\mu$ by an arbitrary power law $n^\alpha$:
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">The Normalization Spectrum</div>
+          $$\text{Var}\left(\frac{S_n - n\mu}{n^\alpha}\right) = \frac{\text{Var}(S_n - n\mu)}{\left(n^\alpha\right)^2} = \frac{n \sigma^2}{n^{2\alpha}} = n^{1 - 2\alpha} \cdot \sigma^2$$
+        </div>
+
+        <p>
+          Evaluating the asymptotic limit as $n \to \infty$ reveals three radically distinct mathematical regimes:
+        </p>
+        <ul style="margin: 0 0 12px 24px; font-size: 0.92rem; line-height: 1.68;">
+          <li>
+            <strong>Case $\alpha > 1/2$ (e.g. $\alpha = 1$, Law of Large Numbers):</strong> $1 - 2\alpha < 0 \implies n^{1-2\alpha} \to 0$. The variance vanishes completely, collapsing the distribution into a degenerate point mass at the expectation $\mu$.
+          </li>
+          <li>
+            <strong>Case $\alpha < 1/2$ (e.g. $\alpha = 0$, Random Walk Sum):</strong> $1 - 2\alpha > 0 \implies n^{1-2\alpha} \to \infty$. The variance explodes to infinity; the distribution disperses uncontrollably across the entire real line.
+          </li>
+          <li>
+            <strong>Case $\alpha = 1/2$ (The CLT Equilibrium Point, $n^{1/2} = \sqrt{n}$):</strong>
+            $$1 - 2\left(\frac{1}{2}\right) = 0 \implies n^0 \cdot \sigma^2 \equiv \sigma^2 = \text{constant} > 0$$
+            The exponent $\alpha = 1/2$ is the <em>unique singular exponent</em> in mathematics that perfectly counterbalances the linear accumulation of independent variances against quadratic denominator scaling, producing a non-degenerate, non-explosive limiting distribution!
+          </li>
+        </ul>
+
+        <p><strong>Statistical Inference Implications:</strong></p>
+        <ul style="margin: 0 0 12px 24px; font-size: 0.92rem; line-height: 1.68;">
+          <li>
+            <strong>Standard Error of the Mean:</strong> $\text{SE}(\bar{X}_n) = \sqrt{\text{Var}(\bar{X}_n)} = \sqrt{\frac{\sigma^2}{n}} = \frac{\sigma}{\sqrt{n}}$. To cut estimation uncertainty in half, one must quadruple ($4\times$) the sample size.
+          </li>
+          <li>
+            <strong>Parametric Estimation Rate:</strong> Regular Maximum Likelihood Estimators achieve the universal $\sqrt{n}$ parametric convergence rate: $\sqrt{n}(\hat{\theta}_n - \theta_0) \xrightarrow{d} \mathcal{N}(0, I(\theta_0)^{-1})$.
+          </li>
+        </ul>
+      </article>
+
+      <!-- Theory Card 3: Bayesian Inference & Bayes' Theorem -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 14 14"></polyline>
+          </svg>
+          3. Conditional Probability & the Epistemology of Bayes' Theorem
+        </h3>
+        <p>
+          In probability theory, conditional probability is defined for events $A, B$ with $P(B) > 0$ as $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$. In statistical inference, however, parameters $\theta \in \Theta$ are not known fixed numbers—in the Bayesian paradigm, uncertainty regarding $\theta$ is explicitly modeled as a probability distribution.
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Equation 1: Bayes' Theorem for Continuous Parameter Inference</div>
+          $$p(\theta \mid x) = \frac{p(x \mid \theta) \, p(\theta)}{p(x)} = \frac{L(\theta; x) \, p(\theta)}{\int_\Theta L(\theta'; x) \, p(\theta') \, d\theta'}$$
+        </div>
+
+        <p><strong>The Three Fundamental Pillars of Bayesian Inference:</strong></p>
+        <ul style="margin: 0 0 12px 24px; font-size: 0.92rem; line-height: 1.68;">
+          <li>
+            <strong>1. Prior Probability $p(\theta)$:</strong> Quantifies epistemic uncertainty regarding parameter $\theta$ <em>before</em> observing the empirical data. It reflects background physics, historical trials, domain expertise, or intentional indifference (uninformative/reference priors).
+          </li>
+          <li>
+            <strong>2. Likelihood Function $L(\theta; x) = p(x \mid \theta)$:</strong> Encodes the data-generating mechanism. Evaluated at the observed sample $x$, it measures how plausibly parameter value $\theta$ would have produced the observed data.
+          </li>
+          <li>
+            <strong>3. Posterior Probability $p(\theta \mid x)$:</strong> The synthesized probability distribution over $\theta$ conditional on observing evidence $x$. It represents our complete, updated state of rational belief.
+          </li>
+          <li>
+            <strong>Marginal Likelihood (Evidence) $p(x) = \int L(\theta; x) p(\theta) d\theta$:</strong> A normalizing constant ensuring $\int p(\theta \mid x) d\theta = 1$. In model comparison, it represents the Bayes factor denominator.
+          </li>
+        </ul>
+
+        <p><strong>The Core Bayesian Updating Process:</strong></p>
+        <p>
+          Bayesian updating operates as a dynamic, sequential learning algorithm. When new observations arrive sequentially ($x_1$ then $x_2$), today's posterior serves as tomorrow's prior:
+        </p>
+        <div class="math-callout">
+          $$p(\theta \mid x_1, x_2) \propto p(x_2 \mid \theta) \, p(\theta \mid x_1)$$
+        </div>
+        <p>
+          <strong>The Bernstein-von Mises Theorem (Bayesian-Frequentist Reconciliation):</strong> As sample size $n \to \infty$, the likelihood accumulates information of order $O(n)$, dominating any smooth non-zero prior $p(\theta)$. The posterior distribution asymptotically converges to a Gaussian centered at the Maximum Likelihood Estimate:
+          $$p(\theta \mid x_{1:n}) \xrightarrow{d} \mathcal{N}\left(\hat{\theta}_{\text{MLE}}, \left(n I(\theta_0)\right)^{-1}\right)$$
+        </p>
+      </article>
+
+      <!-- Theory Card 4: Applications, Advantages & Limitations -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          4. Applications, Conjugate Analysis, Advantages & Limitations
+        </h3>
+        <p>
+          <strong>The Conjugate Family: Beta-Binomial Updating:</strong>
+          When the prior and posterior belong to the identical parametric distribution family, the prior is said to be <em>conjugate</em> to the likelihood. For a Bernoulli process with parameter $\theta \in [0, 1]$:
+        </p>
+
+        <div class="math-callout">
+          $$\text{Prior: } \theta \sim \text{Beta}(\alpha_0, \beta_0) \implies p(\theta) \propto \theta^{\alpha_0 - 1} (1 - \theta)^{\beta_0 - 1}$$
+          $$\text{Likelihood: } k \text{ successes in } n \text{ trials} \implies L(\theta; k, n) \propto \theta^k (1 - \theta)^{n - k}$$
+          $$\text{Posterior: } \theta \mid k, n \sim \text{Beta}(\alpha_0 + k, \beta_0 + n - k)$$
+        </div>
+
+        <p>
+          The hyperparameters $\alpha_0$ and $\beta_0$ possess an intuitive interpretation as <strong>pseudo-observations</strong>. The posterior expectation is an exact precision-weighted convex combination:
+        </p>
+        <div class="math-callout">
+          $$\mathbb{E}[\theta \mid D] = \frac{\alpha_0 + k}{\alpha_0 + \beta_0 + n} = \left(\frac{\alpha_0 + \beta_0}{\alpha_0 + \beta_0 + n}\right) \frac{\alpha_0}{\alpha_0 + \beta_0} + \left(\frac{n}{\alpha_0 + \beta_0 + n}\right) \frac{k}{n}$$
+        </div>
+
+        <p><strong>Substantive Advantages of Bayesian Inference:</strong></p>
+        <ul style="margin: 0 0 12px 24px; font-size: 0.92rem; line-height: 1.68;">
+          <li>
+            <strong>Direct Probability Interpretation:</strong> A Bayesian 95% Credible Interval $[a, b]$ allows the statement: <em>"There is a 95% probability that the true parameter $\theta$ lies within $[a, b]$"</em>. In contrast, frequentist confidence intervals assert only that 95% of hypothetical replicated intervals would contain the fixed parameter.
+          </li>
+          <li>
+            <strong>Exact Finite-Sample Inference:</strong> Operates validly for any $n$, including tiny cohorts ($n = 3$), without requiring asymptotic large-sample approximations ($n \to \infty$).
+          </li>
+          <li>
+            <strong>Coherent Regularization:</strong> Informative priors penalize extreme values, eliminating overfitting in high-dimensional or sparse data regimes (e.g. Ridge regression as Gaussian prior).
+          </li>
+        </ul>
+
+        <p><strong>Critical Limitations & Methodological Caveats:</strong></p>
+        <ul style="margin: 0 0 12px 24px; font-size: 0.92rem; line-height: 1.68;">
+          <li>
+            <strong>Prior Sensitivity & Subjectivity:</strong> If sample size $n$ is small, conflicting choices of prior heavily bias the posterior conclusion. Objective / reference priors (e.g., Jeffreys invariant prior $p(\theta) \propto \sqrt{|I(\theta)|}$) attempt to mitigate subjectivity.
+          </li>
+          <li>
+            <strong>Computational Intractability:</strong> In non-conjugate or multi-parameter models, computing the normalizing denominator $\int L(\theta; x) p(\theta) d\theta$ requires intensive numerical simulation via Markov Chain Monte Carlo (MCMC), Gibbs sampling, or Hamiltonian Monte Carlo (HMC).
+          </li>
+        </ul>
+      </article>
+
+    </section>
+
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div class="footer-text">
+        <p>&copy; 2026/2027 Emanuele Orlandi &bull; Master's Degree in Computer Science & Engineering</p>
+        <p class="footer-sub">Sapienza University of Rome &bull; Advanced Statistics & Data Science Laboratory</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/LeleOrlandi02/StatisticsHomework26-27" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub Repository</a>
+        <a href="index.html" class="footer-link">Portfolio Index</a>
+        <a href="homework1.html" class="footer-link">Homework 1 (ECC)</a>
+        <a href="homework2.html" class="footer-link">Homework 2 (Ethereum Pipeline)</a>
+        <a href="homework3.html" class="footer-link">Homework 3 (Cryptanalysis)</a>
+        <a href="homework4.html" class="footer-link">Homework 4 (Stochastic Processes)</a>
+        <a href="homework5.html" class="footer-link">Homework 5 (Welford &amp; Sampling)</a>
+        <a href="homework6.html" class="footer-link">Homework 6 (Integration &amp; Normal CDF)</a>
+        <a href="homework7.html" class="footer-link">Homework 7 (Statistical Independence)</a>
+        <a href="homework8.html" class="footer-link">Homework 8 (Convergence &amp; Bayes)</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script Modules -->
+  <script src="script.js"></script>
+  <script src="homework8.js"></script>
+
+  <!-- Interactive Workbench Controller -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initHomework8();
+    });
+
+    function initHomework8() {
+      const H = window.Hw8Engine;
+      if (!H) {
+        console.error('Hw8Engine not loaded');
+        return;
+      }
+
+      // =====================================================================
+      // CONTROLLER 1: CONVERGENCE & SCALING SIMULATOR
+      // =====================================================================
+      const sliderAlpha = document.getElementById('sliderAlpha');
+      const valAlpha = document.getElementById('valAlpha');
+      const sliderN = document.getElementById('sliderN');
+      const valN = document.getElementById('valN');
+      const sliderM = document.getElementById('sliderM');
+      const valM = document.getElementById('valM');
+      const selectDist = document.getElementById('selectDist');
+      const valDist = document.getElementById('valDist');
+
+      const statScaleLabel = document.getElementById('statScaleLabel');
+      const statEmpVar = document.getElementById('statEmpVar');
+      const statTheoVar = document.getElementById('statTheoVar');
+      const statRegimeType = document.getElementById('statRegimeType');
+      const statRegimeDesc = document.getElementById('statRegimeDesc');
+      const badgeRegime = document.getElementById('badgeRegime');
+      const canvasConvergence = document.getElementById('canvasConvergence');
+
+      function updateConvergence() {
+        const alpha = parseFloat(sliderAlpha.value);
+        const n = parseInt(sliderN.value, 10);
+        const m = parseInt(sliderM.value, 10);
+        const dist = selectDist.value;
+
+        valAlpha.textContent = `α = ${alpha.toFixed(2)}`;
+        valN.textContent = `n = ${n}`;
+        valM.textContent = `M = ${m}`;
+        valDist.textContent = selectDist.options[selectDist.selectedIndex].text.split(' ')[0];
+
+        const sim = H.simulateConvergencePaths(m, n, alpha, dist);
+
+        // Update Stats
+        if (alpha === 0.5) {
+          statScaleLabel.textContent = 'n^0.50 (√n)';
+          badgeRegime.className = 'regime-badge stable';
+          badgeRegime.textContent = 'CLT Regime: α = 0.5 (√n)';
+          statRegimeType.textContent = 'Stable CLT Limit';
+          statRegimeDesc.textContent = 'Non-degenerate Gaussian distribution';
+        } else if (alpha > 0.5) {
+          statScaleLabel.textContent = `n^${alpha.toFixed(2)}`;
+          badgeRegime.className = 'regime-badge degenerate';
+          badgeRegime.textContent = `LLN Regime: α = ${alpha.toFixed(2)}`;
+          statRegimeType.textContent = 'Collapses to Mean';
+          statRegimeDesc.textContent = 'Variance vanishes: Var → 0';
+        } else {
+          statScaleLabel.textContent = `n^${alpha.toFixed(2)}`;
+          badgeRegime.className = 'regime-badge divergent';
+          badgeRegime.textContent = `Divergent Regime: α = ${alpha.toFixed(2)}`;
+          statRegimeType.textContent = 'Explosive Variance';
+          statRegimeDesc.textContent = 'Variance diverges: Var → ∞';
+        }
+
+        statEmpVar.textContent = sim.empiricalFinalVar.toFixed(3);
+        statTheoVar.textContent = sim.theoreticalFinalVar > 999.0 ? sim.theoreticalFinalVar.toExponential(2) : sim.theoreticalFinalVar.toFixed(3);
+
+        H.renderConvergenceCanvas(canvasConvergence, sim);
+      }
+
+      sliderAlpha.addEventListener('input', updateConvergence);
+      sliderN.addEventListener('input', updateConvergence);
+      sliderM.addEventListener('input', updateConvergence);
+      selectDist.addEventListener('change', updateConvergence);
+
+      // Preset pills for Alpha
+      document.querySelectorAll('.tab-pills-row .tab-pill[data-alpha]').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.tab-pills-row .tab-pill[data-alpha]').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          sliderAlpha.value = pill.dataset.alpha;
+          updateConvergence();
+        });
+      });
+
+      // =====================================================================
+      // CONTROLLER 2: BAYESIAN CONJUGATE INFERENCE ENGINE
+      // =====================================================================
+      const sliderAlpha0 = document.getElementById('sliderAlpha0');
+      const valAlpha0 = document.getElementById('valAlpha0');
+      const sliderBeta0 = document.getElementById('sliderBeta0');
+      const valBeta0 = document.getElementById('valBeta0');
+      const sliderTrials = document.getElementById('sliderTrials');
+      const valTrials = document.getElementById('valTrials');
+      const sliderSuccesses = document.getElementById('sliderSuccesses');
+      const valSuccesses = document.getElementById('valSuccesses');
+
+      const statPriorMean = document.getElementById('statPriorMean');
+      const statMle = document.getElementById('statMle');
+      const statPostMean = document.getElementById('statPostMean');
+      const statPostWeights = document.getElementById('statPostWeights');
+      const statPostCI = document.getElementById('statPostCI');
+      const statEss = document.getElementById('statEss');
+      const statPriorInfluence = document.getElementById('statPriorInfluence');
+      const canvasBayesian = document.getElementById('canvasBayesian');
+
+      function updateBayesian() {
+        const a0 = parseFloat(sliderAlpha0.value);
+        const b0 = parseFloat(sliderBeta0.value);
+        const n = parseInt(sliderTrials.value, 10);
+        let k = parseInt(sliderSuccesses.value, 10);
+
+        // Ensure k <= n
+        sliderSuccesses.max = n;
+        if (k > n) {
+          k = n;
+          sliderSuccesses.value = k;
+        }
+
+        valAlpha0.textContent = `α₀ = ${a0.toFixed(1)}`;
+        valBeta0.textContent = `β₀ = ${b0.toFixed(1)}`;
+        valTrials.textContent = `n = ${n}`;
+        valSuccesses.textContent = `k = ${k}`;
+
+        const bayes = H.computeBayesianBetaBinomial(a0, b0, n, k);
+
+        // Update Stats
+        statPriorMean.textContent = bayes.priorMean.toFixed(3);
+        statMle.textContent = n > 0 ? bayes.mle.toFixed(3) : 'N/A';
+        statPostMean.textContent = bayes.postMean.toFixed(3);
+        statPostWeights.textContent = `Weights: ${(bayes.priorWeight * 100).toFixed(0)}% Prior, ${(bayes.dataWeight * 100).toFixed(0)}% Data`;
+        statPostCI.textContent = `[${bayes.postCI[0].toFixed(3)}, ${bayes.postCI[1].toFixed(3)}]`;
+        statEss.textContent = (bayes.effectiveSampleSize + n).toFixed(1);
+        statPriorInfluence.textContent = `Prior weight: ${(bayes.priorWeight * 100).toFixed(1)}%`;
+
+        H.renderBayesianCanvas(canvasBayesian, bayes);
+      }
+
+      sliderAlpha0.addEventListener('input', updateBayesian);
+      sliderBeta0.addEventListener('input', updateBayesian);
+      sliderTrials.addEventListener('input', () => {
+        updateBayesian();
+      });
+      sliderSuccesses.addEventListener('input', updateBayesian);
+
+      // Preset pills for Bayesian models
+      document.querySelectorAll('.tab-pills-row .tab-pill[data-bayes-preset]').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.tab-pills-row .tab-pill[data-bayes-preset]').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          const preset = pill.dataset.bayesPreset;
+
+          if (preset === 'flat') {
+            sliderAlpha0.value = 1.0;
+            sliderBeta0.value = 1.0;
+            sliderTrials.value = 20;
+            sliderSuccesses.value = 14;
+          } else if (preset === 'jeffreys') {
+            sliderAlpha0.value = 0.5;
+            sliderBeta0.value = 0.5;
+            sliderTrials.value = 20;
+            sliderSuccesses.value = 14;
+          } else if (preset === 'informative') {
+            sliderAlpha0.value = 16.0;
+            sliderBeta0.value = 4.0;
+            sliderTrials.value = 20;
+            sliderSuccesses.value = 15;
+          } else if (preset === 'tension') {
+            sliderAlpha0.value = 18.0;
+            sliderBeta0.value = 2.0; // Prior asserts ~0.9
+            sliderTrials.value = 25;
+            sliderSuccesses.value = 5;  // Data asserts ~0.2
+          } else if (preset === 'asymptotic') {
+            sliderAlpha0.value = 4.0;
+            sliderBeta0.value = 4.0;
+            sliderTrials.value = 140;
+            sliderSuccesses.value = 98;
+          }
+
+          updateBayesian();
+        });
+      });
+
+      // Window resize handling for Hi-DPI canvases
+      window.addEventListener('resize', () => {
+        updateConvergence();
+        updateBayesian();
+      });
+
+      // Initial runs
+      updateConvergence();
+      updateBayesian();
+    }
+  </script>
+</body>
+</html>
