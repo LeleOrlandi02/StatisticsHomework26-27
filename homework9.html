@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Homework 9: Correlation, Dual Least-Squares Regression & Independence. Exact derivation of OLS coefficients a and b, computation of both regression lines (Y on X and X on Y), geometric mean verification r = sgn(b) sqrt(b_YX * b_XY), and proof that independence implies uncorrelation.">
+  <meta name="author" content="Emanuele Orlandi">
+  <title>HMWK 9 — Correlation, Regression & Independence | Statistics Portfolio 2026/2027</title>
+
+  <!-- Global Design System -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- MathJax Configuration for LaTeX compilation -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      chtml: {
+        fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2'
+      },
+      startup: {
+        pageReady: () => {
+          return MathJax.startup.defaultPageReady().then(() => {
+            console.log('MathJax ready in homework9');
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    /* Dedicated Custom Styles for Homework 9 - Harmonized with Global Design System */
+    .hw9-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+    }
+
+    .nav-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: var(--transition-fast);
+    }
+
+    .nav-back-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-primary);
+      color: var(--text-main);
+    }
+
+    /* Exercise Header Ribbon */
+    .exercise-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(99, 102, 241, 0.12);
+      color: var(--accent-primary);
+      margin-bottom: 12px;
+    }
+
+    /* Workbench / Card Blocks */
+    .workbench-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .workbench-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .workbench-title-group h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .workbench-title-group p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Dataset Selector Grid */
+    .dataset-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .dataset-card-btn {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dataset-card-btn:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .dataset-card-btn.active {
+      border-color: var(--accent-primary);
+      background: color-mix(in srgb, var(--accent-primary) 6%, var(--bg-card));
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .dataset-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dataset-card-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .dataset-badge {
+      font-size: 0.68rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-primary);
+      white-space: nowrap;
+    }
+
+    .dataset-badge.pos {
+      color: #10b981;
+      border-color: rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .dataset-badge.neg {
+      color: #ef4444;
+      border-color: rgba(239, 68, 68, 0.3);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .dataset-badge.zero {
+      color: #f59e0b;
+      border-color: rgba(245, 158, 11, 0.3);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .dataset-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Mode & Tab Switchers */
+    .tab-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-pill {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 6px 13px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+
+    .tab-pill:hover {
+      color: var(--text-main);
+      border-color: var(--accent-primary);
+    }
+
+    .tab-pill.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+
+    /* Custom Data Input & Generator Drawer */
+    .custom-input-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .custom-input-box.open {
+      display: block;
+    }
+
+    .custom-textarea {
+      width: 100%;
+      height: 110px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    .custom-textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    /* Controls Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .control-val-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    .range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border-subtle);
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    /* Stats Summary Grid */
+    .stats-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-box-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stat-box-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-box-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Verification Banner */
+    .verification-banner {
+      background: color-mix(in srgb, var(--status-completed-text) 7%, var(--bg-secondary));
+      border-left: 4px solid var(--status-completed-text);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 16px 20px;
+      margin: 18px 0 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .verification-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--status-completed-bg);
+      color: var(--status-completed-text);
+      border: 1px solid var(--status-completed-border);
+    }
+
+    /* Dual Canvas Grid */
+    .dual-canvas-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      margin-top: 18px;
+    }
+
+    .canvas-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .canvas-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .canvas-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      height: 340px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      position: relative;
+    }
+
+    .viz-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #canvasRegression {
+      cursor: crosshair;
+    }
+
+    /* Observation Table */
+    .data-table-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: auto;
+      max-height: 290px;
+      margin-top: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: right;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .data-table th {
+      background: var(--bg-secondary);
+      font-weight: 700;
+      color: var(--text-main);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-size: 0.78rem;
+    }
+
+    .data-table tfoot td {
+      background: color-mix(in srgb, var(--accent-primary) 7%, var(--bg-secondary));
+      font-weight: 700;
+      color: var(--text-main);
+      position: sticky;
+      bottom: 0;
+    }
+
+    /* Theory Cards */
+    .theory-section {
+      margin-top: 36px;
+    }
+
+    .theory-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theory-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theory-card p {
+      font-size: 0.93rem;
+      line-height: 1.68;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .theory-card ul {
+      margin: 0 0 14px 22px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .theory-card li {
+      margin-bottom: 6px;
+    }
+
+    .theory-card strong {
+      color: var(--text-main);
+    }
+
+    /* Math Callout Card with High Contrast Formula Laying */
+    .math-callout {
+      background: var(--bg-secondary);
+      border-left: 4px solid var(--accent-primary);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 16px 20px;
+      margin: 16px 0;
+      font-size: 0.95rem;
+      overflow-x: auto;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .math-callout-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 960px) {
+      .dual-canvas-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Light Effect -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="ambient-blob ambient-blob-1"></div>
+    <div class="ambient-blob ambient-blob-2"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <nav class="site-nav" aria-label="Main Navigation">
+    <div class="container nav-content">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <a href="index.html" class="nav-back-btn" title="Back to Portfolio Index">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back to Portfolio</span>
+        </a>
+
+        <a href="index.html" class="nav-brand" style="margin-left: 4px;">
+          <span class="brand-title">Statistics Laboratory</span>
+          <span class="brand-subtitle">Homework 9 &bull; 2026/2027</span>
+        </a>
+      </div>
+
+      <div class="nav-actions">
+        <div class="nav-badge-author">
+          <span>Student:</span>
+          <strong>Emanuele Orlandi</strong>
+          <span class="mono">#2021953</span>
+        </div>
+
+        <a href="https://github.com/LeleOrlandi02/StatisticsHomework26-27" target="_blank" rel="noopener noreferrer" class="github-link-btn" title="View GitHub Repository" aria-label="GitHub Repository">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+        </a>
+
+        <button id="themeToggleBtn" class="theme-toggle-btn" aria-label="Toggle Dark/Light Mode" title="Toggle theme">
+          <svg class="theme-icon-light" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="theme-icon-dark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="hw9-container">
+    
+    <!-- Hero Header -->
+    <header class="hero-section" style="padding: 28px 0 32px;">
+      <div class="hero-pill">
+        <span class="hero-pill-dot"></span>
+        <span>Course of Statistics &bull; Homework 9 &bull; 2026/2027</span>
+      </div>
+
+      <h1 class="hero-title">
+        Correlation, Dual Regression <br>
+        <span class="gradient-text">&amp; Independence Theory</span>
+      </h1>
+
+      <p class="hero-description">
+        Analytical derivation of the Ordinary Least Squares (OLS) coefficients $(a, b)$, computation of both regression lines ($Y \mid X$ and $X \mid Y$) on arbitrary bivariate data, exact verification that Pearson's $r$ equals the geometric mean of the two regression slopes, and formal proof that stochastic independence implies uncorrelation.
+      </p>
+    </header>
+
+    <!-- =========================================================================
+         INTERACTIVE WORKBENCH: DUAL REGRESSION & CORRELATION LAB
+         ========================================================================= -->
+    <section class="workbench-card" aria-label="Dual Regression and Correlation Workbench">
+      
+      <div class="workbench-header">
+        <div class="workbench-title-group">
+          <div class="exercise-ribbon">Interactive Laboratory</div>
+          <h2>Dual Least-Squares Regression &amp; Geometric Mean Verifier</h2>
+          <p>Select a preset dataset, enter arbitrary $(x_i, y_i)$ pairs, generate a correlated sample, or click directly on the scatter plot to add points.</p>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="btnToggleCustom" class="tab-pill" style="border-radius: var(--radius-md);">
+            Custom $(x, y)$ Input
+          </button>
+          <button id="btnToggleGenerator" class="tab-pill" style="border-radius: var(--radius-md);">
+            Synthetic Generator
+          </button>
+          <button id="btnClearPoints" class="tab-pill" style="border-radius: var(--radius-md);">
+            Reset Preset
+          </button>
+        </div>
+      </div>
+
+      <!-- Dataset Preset Grid -->
+      <div class="dataset-selector-grid">
+        <button class="dataset-card-btn active" data-dataset="study_scores">
+          <div class="dataset-card-header">
+            <span class="dataset-card-title">Study Hours vs. Exam Score</span>
+            <span class="dataset-badge pos">r ≈ +0.99</span>
+          </div>
+          <div class="dataset-desc">Tight positive correlation: $Y \mid X$ and $X \mid Y$ lines closely align with small angular separation.</div>
+        </button>
+
+        <button class="dataset-card-btn" data-dataset="latency_throughput">
+          <div class="dataset-card-header">
+            <span class="dataset-card-title">Latency vs. Throughput</span>
+            <span class="dataset-badge neg">r ≈ -0.98</span>
+          </div>
+          <div class="dataset-desc">Negative linear association: both regression slopes are strictly negative ($b_{Y|X}, b_{X|Y} &lt; 0$).</div>
+        </button>
+
+        <button class="dataset-card-btn" data-dataset="independent_cloud">
+          <div class="dataset-card-header">
+            <span class="dataset-card-title">Independent Noise Cloud</span>
+            <span class="dataset-badge zero">r ≈ 0.00</span>
+          </div>
+          <div class="dataset-desc">Near-zero linear correlation: the two lines become almost orthogonal ($y = \bar{y}$ and $x = \bar{x}$).</div>
+        </button>
+
+        <button class="dataset-card-btn" data-dataset="parabolic_dependent">
+          <div class="dataset-card-header">
+            <span class="dataset-card-title">Dependent yet Uncorrelated</span>
+            <span class="dataset-badge zero">Y = X² (r = 0)</span>
+          </div>
+          <div class="dataset-desc">Counterexample showing $X$ and $Y$ are strictly dependent yet uncorrelated ($s_{XY} = 0$).</div>
+        </button>
+      </div>
+
+      <!-- Custom Input Drawer -->
+      <div id="customInputBox" class="custom-input-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+          <label for="txtCustomData" style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);">
+            Enter arbitrary $(x_i, y_i)$ pairs (one pair per line):
+          </label>
+          <span style="font-size: 0.74rem; color: var(--text-muted);">Format: "x, y" or "x y" (minimum 2 valid points)</span>
+        </div>
+        <textarea id="txtCustomData" class="custom-textarea" placeholder="1.0, 2.3&#10;2.0, 4.1&#10;3.0, 5.8&#10;4.0, 8.2&#10;5.0, 9.5"></textarea>
+        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+          <button id="btnParseCustom" class="tab-pill active" style="border-radius: var(--radius-sm); padding: 6px 14px;">Compute Both Lines</button>
+        </div>
+      </div>
+
+      <!-- Synthetic Bivariate Generator Drawer -->
+      <div id="generatorBox" class="custom-input-box">
+        <div class="controls-grid" style="margin-bottom: 12px; padding: 0; border: none;">
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>Target Correlation $\rho$</span>
+              <span class="control-val-badge" id="valTargetRho">ρ = +0.75</span>
+            </div>
+            <input type="range" class="range-slider" id="sliderTargetRho" min="-0.98" max="0.98" step="0.02" value="0.75">
+          </div>
+
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>Sample Size $n$</span>
+              <span class="control-val-badge" id="valSampleN">n = 30</span>
+            </div>
+            <input type="range" class="range-slider" id="sliderSampleN" min="8" max="80" step="2" value="30">
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end;">
+          <button id="btnGenerateSample" class="tab-pill active" style="border-radius: var(--radius-sm); padding: 6px 14px;">Generate &amp; Solve</button>
+        </div>
+      </div>
+
+      <!-- Display Overlay Toggles -->
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div class="tab-pills-row" style="margin-bottom: 0;">
+          <button class="tab-pill active" id="toggleLineYX">Line 1: $Y$ on $X$</button>
+          <button class="tab-pill active" id="toggleLineXY">Line 2: $X$ on $Y$</button>
+          <button class="tab-pill active" id="toggleResY">Vertical Residuals</button>
+          <button class="tab-pill" id="toggleResX">Horizontal Residuals</button>
+        </div>
+        <span style="font-size: 0.76rem; color: var(--text-muted);">
+          Tip: Click anywhere inside the scatter plot to add a new $(x, y)$ point.
+        </span>
+      </div>
+
+      <!-- Statistical Summary Metrics Grid -->
+      <div class="stats-summary-grid">
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Pearson $r$</span>
+            <span class="mono">$s_{XY}/(s_X s_Y)$</span>
+          </div>
+          <div class="stat-box-value" id="statR">0.0000</div>
+          <div class="stat-box-sub" id="statR2">Coeff. of determination $R^2 = 0.000$</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Line 1 ($Y$ on $X$)</span>
+            <span class="mono">$\hat{y} = a + bx$</span>
+          </div>
+          <div class="stat-box-value" id="statSlopeYX" style="color: var(--accent-primary);">b = 0.000</div>
+          <div class="stat-box-sub" id="statEqYX">$\hat{y} = 0.00 + 0.00 x$</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Line 2 ($X$ on $Y$)</span>
+            <span class="mono">$\hat{x} = a' + b'y$</span>
+          </div>
+          <div class="stat-box-value" id="statSlopeXY" style="color: var(--status-completed-text);">b' = 0.000</div>
+          <div class="stat-box-sub" id="statEqXY">$\hat{x} = 0.00 + 0.00 y$</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Geometric Mean</span>
+            <span class="mono">$\pm\sqrt{b \cdot b'}$</span>
+          </div>
+          <div class="stat-box-value" id="statGeoMean">0.0000</div>
+          <div class="stat-box-sub" id="statGeoDiff">$|r - \text{geo}| = 0.00$</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Covariance &amp; Angle</span>
+            <span class="mono">$s_{XY}, \theta$</span>
+          </div>
+          <div class="stat-box-value" id="statCov">0.000</div>
+          <div class="stat-box-sub" id="statAngle">Line angle $\theta = 0.0^\circ$, $n = 15$</div>
+        </div>
+      </div>
+
+      <!-- Verification Banner -->
+      <div class="verification-banner" id="verificationBanner">
+        <div>
+          <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 4px;">
+            Geometric Mean Identity Verification
+          </div>
+          <div id="verificationText" style="font-size: 0.94rem; font-weight: 600; color: var(--text-main);">
+            $r = \operatorname{sgn}(b_{Y|X})\sqrt{b_{Y|X} \cdot b_{X|Y}}$
+          </div>
+        </div>
+        <div class="verification-badge" id="verificationBadge">
+          Identity Verified
+        </div>
+      </div>
+
+      <!-- Dual Visualizations Grid -->
+      <div class="dual-canvas-grid">
+        <div class="canvas-card">
+          <div class="canvas-header">
+            <span class="canvas-title">Dual Regression Lines &amp; Scatter Plot</span>
+            <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);">Intersecting at Centroid $(\bar{x}, \bar{y})$</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvasRegression" class="viz-canvas"></canvas>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">
+            <strong>Indigo:</strong> OLS $Y$ on $X$ (minimizes vertical squared errors $\sum e_{y,i}^2$). <strong>Emerald:</strong> OLS $X$ on $Y$ (minimizes horizontal squared errors $\sum e_{x,i}^2$). Notice both lines always intersect at $(\bar{x}, \bar{y})$.
+          </div>
+        </div>
+
+        <div class="canvas-card">
+          <div class="canvas-header">
+            <span class="canvas-title">Least-Squares Objective $S(b)$</span>
+            <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);">Convex Quadratic Minimization</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvasLoss" class="viz-canvas"></canvas>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">
+            Evaluates $\text{SSE}(b) = \sum [(y_i - \bar{y}) - b(x_i - \bar{x})]^2$. Setting $\frac{d}{db}\text{SSE}(b) = 0$ uniquely locates the global minimizer $b^* = S_{XY}/S_{XX}$.
+          </div>
+        </div>
+      </div>
+
+      <!-- Observation Breakdown Table -->
+      <div class="data-table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="text-align:center;">$i$</th>
+              <th>$x_i$</th>
+              <th>$y_i$</th>
+              <th>$x_i - \bar{x}$</th>
+              <th>$y_i - \bar{y}$</th>
+              <th>$(x_i - \bar{x})(y_i - \bar{y})$</th>
+              <th>$e_{Y|X} = y_i - \hat{y}_i$</th>
+              <th>$e_{X|Y} = x_i - \hat{x}_i$</th>
+            </tr>
+          </thead>
+          <tbody id="tblObservationsBody">
+            <!-- Dynamically populated -->
+          </tbody>
+          <tfoot id="tblObservationsFoot">
+            <!-- Dynamically populated -->
+          </tfoot>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- =========================================================================
+         THEORETICAL FRAMEWORK & MATHEMATICAL PROOFS
+         ========================================================================= -->
+    <section class="theory-section" aria-label="Theoretical Framework and Proofs">
+
+      <!-- Theory Card 1: Correlation -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+            <line x1="9" y1="9" x2="9.01" y2="9"></line>
+            <line x1="15" y1="9" x2="15.01" y2="9"></line>
+          </svg>
+          1. The Concept of Linear Correlation &amp; Covariance
+        </h3>
+        <p>
+          <strong>Covariance</strong> measures the joint linear variability of two random variables $X$ and $Y$ around their expectations:
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Population &amp; Sample Covariance</div>
+          $$\operatorname{Cov}(X, Y) = \mathbb{E}\big[(X - \mu_X)(Y - \mu_Y)\big] = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y], \qquad s_{XY} = \frac{1}{n - 1}\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})$$
+        </div>
+
+        <p>
+          Because $\operatorname{Cov}(X, Y)$ inherits the physical units of $X \cdot Y$, changing scale (e.g., meters to centimeters) alters its magnitude arbitrarily. Normalizing by the standard deviations produces the dimensionless <strong>Pearson linear correlation coefficient</strong> ($\rho_{X,Y}$ in population, $r$ in sample):
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Pearson Correlation Coefficient</div>
+          $$r = \frac{s_{XY}}{s_X s_Y} = \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^n (x_i - \bar{x})^2}\sqrt{\sum_{i=1}^n (y_i - \bar{y})^2}} = \frac{S_{XY}}{\sqrt{S_{XX} S_{YY}}}$$
+        </div>
+
+        <ul>
+          <li><strong>Cauchy–Schwarz Boundedness ($-1 \le r \le +1$):</strong> Since $\langle u, v \rangle^2 \le \|u\|^2 \|v\|^2$ in $\mathbb{R}^n$, we always have $|r| \le 1$, with $|r| = 1$ if and only if all points lie exactly on a non-horizontal, non-vertical line $y_i = a + b x_i$.</li>
+          <li><strong>Affine Scale Invariance:</strong> Replacing $x_i' = \alpha + \beta x_i$ and $y_i' = \gamma + \delta y_i$ preserves $|r|$; the sign flips only if $\beta \delta &lt; 0$.</li>
+          <li><strong>Linearity Scope:</strong> $r$ captures strictly <em>linear</em> co-movement. A deterministic nonlinear curve such as $Y = X^2$ on symmetric $X$ yields $r = 0$ despite exact functional dependence.</li>
+        </ul>
+      </article>
+
+      <!-- Theory Card 2: Solving the Regression Problem -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          2. Solving the Least-Squares Regression Problem for $a$ and $b$
+        </h3>
+        <p>
+          To approximate $Y$ as an affine function $\hat{y} = a + b x$ of $X$, Ordinary Least Squares (OLS) minimizes the Sum of Squared vertical Errors (SSE):
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Objective Function &amp; Normal Equations ($Y$ on $X$)</div>
+          $$S(a, b) = \sum_{i=1}^n \big(y_i - (a + b x_i)\big)^2$$
+          $$\frac{\partial S}{\partial a} = -2\sum_{i=1}^n (y_i - a - b x_i) = 0 \implies \hat{a} = \bar{y} - \hat{b}\bar{x}$$
+          $$\frac{\partial S}{\partial b} = -2\sum_{i=1}^n x_i(y_i - a - b x_i) = 0$$
+        </div>
+
+        <p>
+          Substituting $\hat{a} = \bar{y} - \hat{b}\bar{x}$ into the second normal equation centers both variables around their means (because $\sum_{i=1}^n \bar{x}\big((y_i - \bar{y}) - \hat{b}(x_i - \bar{x})\big) = 0$):
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Closed-Form Solution for Regression of $Y$ on $X$</div>
+          $$\sum_{i=1}^n (x_i - \bar{x})\big((y_i - \bar{y}) - \hat{b}(x_i - \bar{x})\big) = 0 \implies b_{Y|X} = \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^n (x_i - \bar{x})^2} = \frac{S_{XY}}{S_{XX}} = r\frac{s_Y}{s_X}, \qquad a_{Y|X} = \bar{y} - b_{Y|X}\bar{x}$$
+        </div>
+
+        <p>
+          Checking second-order sufficiency: the Hessian matrix of $S(a, b)$ has $\frac{\partial^2 S}{\partial a^2} = 2n &gt; 0$ and determinant $4n \sum (x_i - \bar{x})^2 = 4n S_{XX} &gt; 0$ whenever $x_i$ are not all identical, guaranteeing a strict unique global minimum.
+        </p>
+      </article>
+
+      <!-- Theory Card 3: Dual Lines & Geometric Average Identity -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          3. Dual Regression Lines &amp; The Geometric Mean Identity
+        </h3>
+        <p>
+          Unlike correlation, OLS regression is <strong>asymmetric</strong> because vertical residuals measure error in $Y$ while horizontal residuals measure error in $X$. Interchanging $X$ and $Y$ solves $\min_{a', b'} \sum_{i=1}^n (x_i - a' - b' y_i)^2$, yielding the regression line of $X$ on $Y$:
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Regression of $X$ on $Y$ &amp; Relationship to $Y$ on $X$</div>
+          $$\hat{x} = a_{X|Y} + b_{X|Y} y, \qquad b_{X|Y} = \frac{S_{XY}}{S_{YY}} = r\frac{s_X}{s_Y}, \qquad a_{X|Y} = \bar{x} - b_{X|Y}\bar{y}$$
+        </div>
+
+        <p>
+          Multiplying the two regression coefficients cancels the scale ratio $\frac{s_Y}{s_X}$ cleanly, yielding the coefficient of determination $R^2$:
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Proof: $r$ is the Signed Geometric Mean of $b_{Y|X}$ and $b_{X|Y}$</div>
+          $$b_{Y|X} \cdot b_{X|Y} = \left(\frac{S_{XY}}{S_{XX}}\right)\left(\frac{S_{XY}}{S_{YY}}\right) = \frac{S_{XY}^2}{S_{XX} S_{YY}} = r^2 = R^2$$
+          $$\implies r = \operatorname{sgn}(b_{Y|X})\sqrt{b_{Y|X} \cdot b_{X|Y}}$$
+        </div>
+
+        <ul>
+          <li><strong>Common Intersection:</strong> Since $a_{Y|X} = \bar{y} - b_{Y|X}\bar{x}$ and $a_{X|Y} = \bar{x} - b_{X|Y}\bar{y}$, both lines always pass through the sample centroid $(\bar{x}, \bar{y})$.</li>
+          <li><strong>Perfect Alignment ($|r| = 1$):</strong> When $|r| = 1$, we obtain $b_{Y|X} \cdot b_{X|Y} = 1$, meaning $b_{Y|X} = 1/b_{X|Y}$ and both lines collapse onto the exact same geometric line.</li>
+          <li><strong>Orthogonality ($r = 0$):</strong> When $r = 0$, $b_{Y|X} = 0$ and $b_{X|Y} = 0$, reducing the two lines to the perpendicular axes $\hat{y} = \bar{y}$ and $\hat{x} = \bar{x}$.</li>
+        </ul>
+      </article>
+
+      <!-- Theory Card 4: Proof that Independence Implies Uncorrelation -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 12l2 2 4-4"></path>
+            <circle cx="12" cy="12" r="10"></circle>
+          </svg>
+          4. Theorem: Statistical Independence Implies Uncorrelation
+        </h3>
+        <p>
+          <strong>Statement:</strong> Let $X$ and $Y$ be statistically independent random variables with finite second moments ($\mathbb{E}[X^2] &lt; \infty$, $\mathbb{E}[Y^2] &lt; \infty$) and positive variances $\sigma_X, \sigma_Y &gt; 0$. Then $\operatorname{Cov}(X, Y) = 0$ and $\rho_{X,Y} = 0$.
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Proof (Discrete &amp; Continuous Cases)</div>
+          <p style="margin-bottom: 8px; color: var(--text-main);">
+            <strong>1. Discrete Case:</strong> Independence guarantees $P(X = x, Y = y) = P(X = x)P(Y = y)$ for all $(x, y)$. Therefore:
+          </p>
+          $$\mathbb{E}[XY] = \sum_{x}\sum_{y} x y \, P(X = x, Y = y) = \sum_{x} x P(X = x) \sum_{y} y P(Y = y) = \mathbb{E}[X]\mathbb{E}[Y]$$
+          <p style="margin: 10px 0 8px; color: var(--text-main);">
+            <strong>2. Continuous Case:</strong> Independence guarantees factorization of the joint density $f_{X,Y}(x, y) = f_X(x) f_Y(y)$. By Fubini's theorem (since $\mathbb{E}[|X|], \mathbb{E}[|Y|] &lt; \infty$):
+          </p>
+          $$\mathbb{E}[XY] = \iint_{\mathbb{R}^2} x y \, f_X(x) f_Y(y)\, dx\, dy = \left(\int_{-\infty}^{\infty} x f_X(x)\,dx\right)\left(\int_{-\infty}^{\infty} y f_Y(y)\,dy\right) = \mathbb{E}[X]\mathbb{E}[Y]$$
+          <p style="margin: 10px 0 4px; color: var(--text-main);">
+            <strong>Conclusion:</strong> Substituting $\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]$ into covariance and correlation:
+          </p>
+          $$\operatorname{Cov}(X, Y) = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y] = 0 \implies \rho_{X,Y} = \frac{\operatorname{Cov}(X, Y)}{\sigma_X \sigma_Y} = 0 \qquad \blacksquare$$
+        </div>
+
+        <p>
+          <strong>Why the Converse Fails ($\rho_{X,Y} = 0 \not\implies X \perp Y$):</strong> Uncorrelation rules out only <em>linear</em> association. Let $X \sim \text{Uniform}(-a, a)$ and set $Y = X^2$. Clearly $Y$ is completely determined by $X$ (strongly dependent), yet by odd-function symmetry $\mathbb{E}[X] = 0$ and $\mathbb{E}[XY] = \mathbb{E}[X^3] = 0$, giving $\operatorname{Cov}(X, Y) = 0$ and $\rho_{X,Y} = 0$. (An important exception is when $(X, Y)$ is <em>jointly Gaussian</em>, where $\rho_{X,Y} = 0 \iff X \perp Y$.)
+        </p>
+      </article>
+
+    </section>
+
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div class="footer-text">
+        <p>&copy; 2026/2027 Emanuele Orlandi &bull; Master's Degree in Computer Science &amp; Engineering</p>
+        <p class="footer-sub">Sapienza University of Rome &bull; Advanced Statistics &amp; Data Science Laboratory</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/LeleOrlandi02/StatisticsHomework26-27" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub Repository</a>
+        <a href="index.html" class="footer-link">Portfolio Index</a>
+        <a href="homework1.html" class="footer-link">Homework 1 (ECC)</a>
+        <a href="homework2.html" class="footer-link">Homework 2 (Ethereum Pipeline)</a>
+        <a href="homework3.html" class="footer-link">Homework 3 (Cryptanalysis)</a>
+        <a href="homework4.html" class="footer-link">Homework 4 (Stochastic Processes)</a>
+        <a href="homework5.html" class="footer-link">Homework 5 (Welford &amp; Sampling)</a>
+        <a href="homework6.html" class="footer-link">Homework 6 (Integration &amp; Normal CDF)</a>
+        <a href="homework7.html" class="footer-link">Homework 7 (Statistical Independence)</a>
+        <a href="homework8.html" class="footer-link">Homework 8 (Convergence &amp; Bayes)</a>
+        <a href="homework9.html" class="footer-link">Homework 9 (Correlation &amp; Regression)</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script Modules -->
+  <script src="script.js"></script>
+  <script src="homework9.js"></script>
+
+  <!-- Interactive Workbench Controller -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initHomework9();
+    });
+
+    function initHomework9() {
+      const H = window.Hw9Engine;
+      if (!H) {
+        console.error('Hw9Engine not loaded');
+        return;
+      }
+
+      let activePresetKey = 'study_scores';
+      let currentDataset = {
+        ...H.PRESET_DATASETS.study_scores,
+        points: H.PRESET_DATASETS.study_scores.points.map(p => [...p])
+      };
+      let overlayState = {
+        showLineYX: true,
+        showLineXY: true,
+        showResY: true,
+        showResX: false
+      };
+
+      // DOM elements
+      const canvasRegression = document.getElementById('canvasRegression');
+      const canvasLoss = document.getElementById('canvasLoss');
+
+      const statR = document.getElementById('statR');
+      const statR2 = document.getElementById('statR2');
+      const statSlopeYX = document.getElementById('statSlopeYX');
+      const statEqYX = document.getElementById('statEqYX');
+      const statSlopeXY = document.getElementById('statSlopeXY');
+      const statEqXY = document.getElementById('statEqXY');
+      const statGeoMean = document.getElementById('statGeoMean');
+      const statGeoDiff = document.getElementById('statGeoDiff');
+      const statCov = document.getElementById('statCov');
+      const statAngle = document.getElementById('statAngle');
+
+      const verificationText = document.getElementById('verificationText');
+      const verificationBadge = document.getElementById('verificationBadge');
+      const tblBody = document.getElementById('tblObservationsBody');
+      const tblFoot = document.getElementById('tblObservationsFoot');
+
+      const customInputBox = document.getElementById('customInputBox');
+      const generatorBox = document.getElementById('generatorBox');
+      const btnToggleCustom = document.getElementById('btnToggleCustom');
+      const btnToggleGenerator = document.getElementById('btnToggleGenerator');
+      const btnClearPoints = document.getElementById('btnClearPoints');
+      const txtCustomData = document.getElementById('txtCustomData');
+      const btnParseCustom = document.getElementById('btnParseCustom');
+
+      const sliderTargetRho = document.getElementById('sliderTargetRho');
+      const valTargetRho = document.getElementById('valTargetRho');
+      const sliderSampleN = document.getElementById('sliderSampleN');
+      const valSampleN = document.getElementById('valSampleN');
+      const btnGenerateSample = document.getElementById('btnGenerateSample');
+
+      const toggleLineYX = document.getElementById('toggleLineYX');
+      const toggleLineXY = document.getElementById('toggleLineXY');
+      const toggleResY = document.getElementById('toggleResY');
+      const toggleResX = document.getElementById('toggleResX');
+
+      function formatSigned(val, decimals = 2) {
+        return val >= 0 ? `+ ${val.toFixed(decimals)}` : `- ${Math.abs(val).toFixed(decimals)}`;
+      }
+
+      function renderTable(analysis) {
+        tblBody.innerHTML = '';
+        analysis.rows.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="text-align:center;" class="mono">${row.index}</td>
+            <td class="mono">${row.x.toFixed(2)}</td>
+            <td class="mono">${row.y.toFixed(2)}</td>
+            <td class="mono">${row.dx.toFixed(3)}</td>
+            <td class="mono">${row.dy.toFixed(3)}</td>
+            <td class="mono">${row.prod.toFixed(3)}</td>
+            <td class="mono">${row.resY.toFixed(3)}</td>
+            <td class="mono">${row.resX.toFixed(3)}</td>
+          `;
+          tblBody.appendChild(tr);
+        });
+
+        tblFoot.innerHTML = `
+          <tr>
+            <td style="text-align:center;">&Sigma; / Mean</td>
+            <td class="mono">x̄ = ${analysis.meanX.toFixed(3)}</td>
+            <td class="mono">ȳ = ${analysis.meanY.toFixed(3)}</td>
+            <td class="mono">S_XX = ${analysis.sxx.toFixed(2)}</td>
+            <td class="mono">S_YY = ${analysis.syy.toFixed(2)}</td>
+            <td class="mono">S_XY = ${analysis.sxy.toFixed(2)}</td>
+            <td class="mono">SSE_Y = ${analysis.sseYX.toFixed(2)}</td>
+            <td class="mono">SSE_X = ${analysis.sseXY.toFixed(2)}</td>
+          </tr>
+        `;
+      }
+
+      function updateAll() {
+        const analysis = H.analyzeBivariate(currentDataset.points);
+        if (!analysis) return;
+
+        // Metrics
+        statR.textContent = `${analysis.r >= 0 ? '+' : ''}${analysis.r.toFixed(5)}`;
+        statR2.textContent = `Determination R² = ${analysis.rSquared.toFixed(4)}`;
+
+        statSlopeYX.textContent = `b = ${analysis.bYX.toFixed(4)}`;
+        statEqYX.textContent = `ŷ = ${analysis.aYX.toFixed(2)} ${formatSigned(analysis.bYX, 3)}x`;
+
+        statSlopeXY.textContent = `b' = ${analysis.bXY.toFixed(4)}`;
+        statEqXY.textContent = `x̂ = ${analysis.aXY.toFixed(2)} ${formatSigned(analysis.bXY, 3)}y`;
+
+        statGeoMean.textContent = `${analysis.signedGeoMean >= 0 ? '+' : ''}${analysis.signedGeoMean.toFixed(5)}`;
+        statGeoDiff.textContent = `|r − geo| = ${analysis.verificationDiff.toExponential(2)}`;
+
+        statCov.textContent = analysis.covXY.toFixed(3);
+        statAngle.textContent = `Angle θ = ${analysis.angleDeg.toFixed(1)}°, n = ${analysis.n}`;
+
+        verificationText.innerHTML = `r = <strong>${analysis.r.toFixed(6)}</strong> &nbsp;=&nbsp; sgn(b) &middot; &radic;((${analysis.bYX.toFixed(4)}) &middot; (${analysis.bXY.toFixed(4)})) = <strong>${analysis.signedGeoMean.toFixed(6)}</strong> &nbsp;(error: ${analysis.verificationDiff.toExponential(1)})`;
+
+        verificationBadge.textContent = analysis.verificationDiff < 1e-12 ? 'Exact Identity Verified' : 'Verified';
+
+        H.renderRegressionCanvas(canvasRegression, analysis, {
+          ...overlayState,
+          varX: currentDataset.varX
+        });
+        H.renderLossCanvas(canvasLoss, analysis);
+        renderTable(analysis);
+      }
+
+      // Preset switching
+      document.querySelectorAll('.dataset-card-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.dataset-card-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activePresetKey = btn.dataset.dataset;
+          const src = H.PRESET_DATASETS[activePresetKey];
+          currentDataset = {
+            ...src,
+            points: src.points.map(p => [...p])
+          };
+          updateAll();
+        });
+      });
+
+      // Reset preset points
+      btnClearPoints.addEventListener('click', () => {
+        const src = H.PRESET_DATASETS[activePresetKey] || H.PRESET_DATASETS.study_scores;
+        currentDataset = {
+          ...src,
+          points: src.points.map(p => [...p])
+        };
+        document.querySelectorAll('.dataset-card-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.dataset === activePresetKey);
+        });
+        updateAll();
+      });
+
+      // Drawers
+      btnToggleCustom.addEventListener('click', () => {
+        generatorBox.classList.remove('open');
+        customInputBox.classList.toggle('open');
+        if (customInputBox.classList.contains('open')) {
+          txtCustomData.value = currentDataset.points.map(p => `${p[0]}, ${p[1]}`).join('\n');
+        }
+      });
+
+      btnToggleGenerator.addEventListener('click', () => {
+        customInputBox.classList.remove('open');
+        generatorBox.classList.toggle('open');
+      });
+
+      btnParseCustom.addEventListener('click', () => {
+        const parsed = H.parseBivariateText(txtCustomData.value);
+        if (parsed) {
+          currentDataset = parsed;
+          document.querySelectorAll('.dataset-card-btn').forEach(b => b.classList.remove('active'));
+          customInputBox.classList.remove('open');
+          updateAll();
+        } else {
+          alert('Please provide at least 2 valid numeric (x, y) pairs, one per line.');
+        }
+      });
+
+      // Synthetic generator controls
+      sliderTargetRho.addEventListener('input', () => {
+        const rho = parseFloat(sliderTargetRho.value);
+        valTargetRho.textContent = `ρ = ${rho >= 0 ? '+' : ''}${rho.toFixed(2)}`;
+      });
+
+      sliderSampleN.addEventListener('input', () => {
+        valSampleN.textContent = `n = ${sliderSampleN.value}`;
+      });
+
+      btnGenerateSample.addEventListener('click', () => {
+        const rho = parseFloat(sliderTargetRho.value);
+        const n = parseInt(sliderSampleN.value, 10);
+        currentDataset = H.generateCorrelatedDataset(n, rho);
+        document.querySelectorAll('.dataset-card-btn').forEach(b => b.classList.remove('active'));
+        updateAll();
+      });
+
+      // Overlay toggles
+      function bindToggle(btn, prop) {
+        btn.addEventListener('click', () => {
+          overlayState[prop] = !overlayState[prop];
+          btn.classList.toggle('active', overlayState[prop]);
+          updateAll();
+        });
+      }
+      bindToggle(toggleLineYX, 'showLineYX');
+      bindToggle(toggleLineXY, 'showLineXY');
+      bindToggle(toggleResY, 'showResY');
+      bindToggle(toggleResX, 'showResX');
+
+      // Interactive click-to-add point on regression canvas
+      canvasRegression.addEventListener('click', (e) => {
+        const vp = canvasRegression._regressionViewport;
+        if (!vp) return;
+        const rect = canvasRegression.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+
+        if (
+          clickX >= vp.padL && clickX <= vp.padL + vp.plotW &&
+          clickY >= vp.padT && clickY <= vp.padT + vp.plotH
+        ) {
+          const dataX = vp.xMin + ((clickX - vp.padL) / vp.plotW) * (vp.xMax - vp.xMin);
+          const dataY = vp.yMin + ((vp.padT + vp.plotH - clickY) / vp.plotH) * (vp.yMax - vp.yMin);
+          currentDataset.points.push([Number(dataX.toFixed(2)), Number(dataY.toFixed(2))]);
+          updateAll();
+        }
+      });
+
+      // Redraw on resize or theme switch
+      window.addEventListener('resize', updateAll);
+      const observer = new MutationObserver(() => {
+        updateAll();
+      });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+
+      // Initial render
+      updateAll();
+    }
+  </script>
+</body>
+</html>

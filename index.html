@@ -93,7 +93,7 @@
             <span class="metric-label">Completed</span>
             <span class="metric-icon" style="background: var(--status-completed-bg); color: var(--status-completed-text);">✓</span>
           </div>
-          <div class="metric-val" id="statCompleted">8</div>
+          <div class="metric-val" id="statCompleted">9</div>
           <div class="metric-sub">Submitted & interactive</div>
         </div>
 
@@ -111,7 +111,7 @@
             <span class="metric-label">Total Curriculum</span>
             <span class="metric-icon" style="background: rgba(99, 102, 241, 0.12); color: var(--accent-primary);">📚</span>
           </div>
-          <div class="metric-val" id="statTotal">8</div>
+          <div class="metric-val" id="statTotal">9</div>
           <div class="metric-sub">Active homework modules</div>
         </div>
 
@@ -534,6 +534,52 @@
         </div>
       </article>
 
+      <!-- ==========================================
+           HOMEWORK 9 (COMPLETED)
+           ========================================== -->
+      <article class="hw-card completed" data-status="completed">
+        <div class="hw-card-top">
+          <span class="hw-number-badge">HMWK 09</span>
+          <span class="hw-status-badge status-done">
+            <span class="pulse-dot"></span> Completed
+          </span>
+        </div>
+
+        <h2 class="hw-card-title">Correlation, Dual Regression &amp; Independence</h2>
+        <h3 class="hw-card-subtitle">OLS Derivation of (a, b) &bull; Dual Regression Lines &bull; Geometric Mean Identity &bull; Independence &rArr; Uncorrelation</h3>
+        
+        <p class="hw-card-desc">
+          Theoretical and interactive exploration of Pearson's linear correlation r, Ordinary Least Squares derivation of intercept a and slope b, computation of both regression lines (Y on X and X on Y) for arbitrary bivariate data, verification that r equals the signed geometric mean of the two regression slopes, and proof that independence implies uncorrelation.
+        </p>
+
+        <ul class="hw-highlights">
+          <li>Analytical solution of the OLS normal equations for slope b = S<sub>XY</sub>/S<sub>XX</sub> and intercept a = y&#772; &minus; bx&#772;</li>
+          <li>Dual regression computation on any custom, synthetic, or clickable scatter dataset (Y|X and X|Y intersecting at centroid)</li>
+          <li>Exact verification of r = sgn(b) &middot; &radic;(b<sub>Y|X</sub> &middot; b<sub>X|Y</sub>) and angular geometry between the two lines</li>
+          <li>Convex SSE(b) parabolic loss visualizer demonstrating global minimization at b*</li>
+          <li>Formal proof that stochastic independence implies zero covariance (with Y = X&sup2; non-converse counterexample)</li>
+        </ul>
+
+        <div class="hw-tags">
+          <span class="hw-tag">Pearson Correlation</span>
+          <span class="hw-tag">OLS Regression</span>
+          <span class="hw-tag">Dual Regression Lines</span>
+          <span class="hw-tag">Geometric Mean</span>
+          <span class="hw-tag">Covariance</span>
+          <span class="hw-tag">Independence &rArr; Uncorrelation</span>
+        </div>
+
+        <div class="hw-card-footer">
+          <a href="homework9.html" class="btn-primary-action" id="openHw9">
+            <span>Open Interactive Homework</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      </article>
+
       <!-- Empty State for Live Search -->
       <div class="empty-state" id="emptyState">
         <div class="empty-icon">🔍</div>
@@ -563,6 +609,7 @@
         <a href="homework6.html" class="footer-link">Homework 6 (Integration &amp; Normal CDF)</a>
         <a href="homework7.html" class="footer-link">Homework 7 (Statistical Independence)</a>
         <a href="homework8.html" class="footer-link">Homework 8 (Convergence &amp; Bayes)</a>
+        <a href="homework9.html" class="footer-link">Homework 9 (Correlation &amp; Regression)</a>
       </div>
     </div>
   </footer>
