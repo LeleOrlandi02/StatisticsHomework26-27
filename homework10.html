@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Homework 10: Poisson Process Simulation & Parabolic Regression. Part 1 simulates a Poisson process with rate lambda and compares empirical interarrival times (Exponential), arrival times (Erlang/Gamma) and counts (Poisson) with theory, with full proofs. Part 2 fits a least-squares parabola and discusses the coefficient of determination R^2 versus the linear case and the squared Pearson coefficient.">
+  <meta name="author" content="Emanuele Orlandi">
+  <title>HMWK 10 — Poisson Process &amp; Parabolic Regression | Statistics Portfolio 2026/2027</title>
+
+  <!-- Global Design System -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- MathJax Configuration for LaTeX compilation -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      chtml: {
+        fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2'
+      },
+      startup: {
+        pageReady: () => {
+          return MathJax.startup.defaultPageReady().then(() => {
+            console.log('MathJax ready in homework10');
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+  <style>
+    /* Dedicated Custom Styles for Homework 10 - Harmonized with Global Design System */
+    .hw10-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+    }
+
+    .nav-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: var(--transition-fast);
+    }
+
+    .nav-back-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-primary);
+      color: var(--text-main);
+    }
+
+    /* Exercise Header Ribbon */
+    .exercise-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(99, 102, 241, 0.12);
+      color: var(--accent-primary);
+      margin-bottom: 12px;
+    }
+
+    /* Workbench / Card Blocks */
+    .workbench-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .workbench-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .workbench-title-group h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .workbench-title-group p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Dataset Selector Grid */
+    .dataset-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .dataset-card-btn {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dataset-card-btn:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .dataset-card-btn.active {
+      border-color: var(--accent-primary);
+      background: color-mix(in srgb, var(--accent-primary) 6%, var(--bg-card));
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .dataset-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dataset-card-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .dataset-badge {
+      font-size: 0.68rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-primary);
+      white-space: nowrap;
+    }
+
+    .dataset-badge.pos {
+      color: #10b981;
+      border-color: rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .dataset-badge.neg {
+      color: #ef4444;
+      border-color: rgba(239, 68, 68, 0.3);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .dataset-badge.zero {
+      color: #f59e0b;
+      border-color: rgba(245, 158, 11, 0.3);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .dataset-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Mode & Tab Switchers */
+    .tab-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-pill {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 6px 13px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+
+    .tab-pill:hover {
+      color: var(--text-main);
+      border-color: var(--accent-primary);
+    }
+
+    .tab-pill.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+
+    /* Custom Data Input & Generator Drawer */
+    .custom-input-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .custom-input-box.open {
+      display: block;
+    }
+
+    .custom-textarea {
+      width: 100%;
+      height: 110px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    .custom-textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    /* Controls Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .control-val-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    .range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border-subtle);
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    /* Stats Summary Grid */
+    .stats-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-box-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stat-box-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-box-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Verification Banner */
+    .verification-banner {
+      background: color-mix(in srgb, var(--status-completed-text) 7%, var(--bg-secondary));
+      border-left: 4px solid var(--status-completed-text);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 16px 20px;
+      margin: 18px 0 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .verification-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--status-completed-bg);
+      color: var(--status-completed-text);
+      border: 1px solid var(--status-completed-border);
+    }
+
+    /* Dual Canvas Grid */
+    .dual-canvas-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      margin-top: 18px;
+    }
+
+    .canvas-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .canvas-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .canvas-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      height: 340px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      position: relative;
+    }
+
+    .viz-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+
+    /* Observation Table */
+    .data-table-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: auto;
+      max-height: 290px;
+      margin-top: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: right;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .data-table th {
+      background: var(--bg-secondary);
+      font-weight: 700;
+      color: var(--text-main);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-size: 0.78rem;
+    }
+
+    .data-table tfoot td {
+      background: color-mix(in srgb, var(--accent-primary) 7%, var(--bg-secondary));
+      font-weight: 700;
+      color: var(--text-main);
+      position: sticky;
+      bottom: 0;
+    }
+
+    /* Theory Cards */
+    .theory-section {
+      margin-top: 36px;
+    }
+
+    .theory-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theory-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theory-card p {
+      font-size: 0.93rem;
+      line-height: 1.68;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .theory-card ul {
+      margin: 0 0 14px 22px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .theory-card li {
+      margin-bottom: 6px;
+    }
+
+    .theory-card strong {
+      color: var(--text-main);
+    }
+
+    /* Math Callout Card with High Contrast Formula Laying */
+    .math-callout {
+      background: var(--bg-secondary);
+      border-left: 4px solid var(--accent-primary);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 16px 20px;
+      margin: 16px 0;
+      font-size: 0.95rem;
+      overflow-x: auto;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .math-callout-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 8px;
+    }
+
+
+    /* ---------- Homework 10 additions ---------- */
+    .math-callout-title mjx-container,
+    .exercise-ribbon mjx-container {
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    #canvasFit {
+      cursor: crosshair;
+    }
+
+    /* Part divider (Part 1 / Part 2 pagination) */
+    .part-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 44px 0 20px;
+    }
+
+    .part-divider:first-of-type {
+      margin-top: 8px;
+    }
+
+    .part-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      background: var(--accent-gradient);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    .part-divider-text h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0 0 2px;
+    }
+
+    .part-divider-text p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .part-divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    /* Part jump links in hero */
+    .part-jump-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .part-jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: var(--transition-fast);
+    }
+
+    .part-jump-link:hover {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .part-jump-link .mono {
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    .full-canvas-grid {
+      margin-top: 20px;
+    }
+
+    .canvas-wrapper.short {
+      height: 250px;
+    }
+
+    .verification-banner.warn {
+      background: color-mix(in srgb, var(--status-pending-text) 8%, var(--bg-secondary));
+      border-left-color: var(--status-pending-text);
+    }
+
+    .verification-badge.warn {
+      background: var(--status-pending-bg);
+      color: var(--status-pending-text);
+      border-color: var(--status-pending-border);
+    }
+
+    .data-table td.ok {
+      color: var(--status-completed-text);
+      font-weight: 700;
+    }
+
+    .data-table td.bad {
+      color: var(--status-pending-text);
+      font-weight: 700;
+    }
+
+    .data-table td.lbl {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* Variance decomposition bars */
+    .decomp-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin: 6px 0 18px;
+    }
+
+    .decomp-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 120px;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0;
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    .decomp-bar {
+      display: flex;
+      height: 22px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+    }
+
+    .decomp-ssr {
+      background: var(--accent-gradient);
+      transition: width 0.35s ease;
+    }
+
+    .decomp-ssr.quad {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    }
+
+    .decomp-sse {
+      background: repeating-linear-gradient(45deg, rgba(234, 88, 12, 0.28), rgba(234, 88, 12, 0.28) 6px, rgba(234, 88, 12, 0.14) 6px, rgba(234, 88, 12, 0.14) 12px);
+      transition: width 0.35s ease;
+    }
+
+    .decomp-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .decomp-legend span::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 6px;
+      vertical-align: -1px;
+      background: var(--swatch);
+    }
+
+    .normal-eq-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      overflow-x: auto;
+      margin-bottom: 18px;
+    }
+
+    .mini-select-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .dual-canvas-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .decomp-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Light Effect -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="ambient-blob ambient-blob-1"></div>
+    <div class="ambient-blob ambient-blob-2"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <nav class="site-nav" aria-label="Main Navigation">
+    <div class="container nav-content">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <a href="index.html" class="nav-back-btn" title="Back to Portfolio Index">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back to Portfolio</span>
+        </a>
+
+        <a href="index.html" class="nav-brand" style="margin-left: 4px;">
+          <span class="brand-title">Statistics Laboratory</span>
+          <span class="brand-subtitle">Homework 10 &bull; 2026/2027</span>
+        </a>
+      </div>
+
+      <div class="nav-actions">
+        <div class="nav-badge-author">
+          <span>Student:</span>
+          <strong>Emanuele Orlandi</strong>
+          <span class="mono">#2021953</span>
+        </div>
+
+        <a href="https://github.com/LeleOrlandi02/StatisticsHomework26-27" target="_blank" rel="noopener noreferrer" class="github-link-btn" title="View GitHub Repository" aria-label="GitHub Repository">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+        </a>
+
+        <button id="themeToggleBtn" class="theme-toggle-btn" aria-label="Toggle Dark/Light Mode" title="Toggle theme">
+          <svg class="theme-icon-light" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="theme-icon-dark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- Main Content Container -->
+  <main class="hw10-container">
+
+    <!-- Hero Header -->
+    <header class="hero-section" style="padding: 28px 0 32px;">
+      <div class="hero-pill">
+        <span class="hero-pill-dot"></span>
+        <span>Course of Statistics &bull; Homework 10 &bull; 2026/2027</span>
+      </div>
+
+      <h1 class="hero-title">
+        Poisson Process Simulation <br>
+        <span class="gradient-text">&amp; Parabolic Regression</span>
+      </h1>
+
+      <p class="hero-description">
+        <strong>Part 1</strong> simulates a homogeneous Poisson process of rate $\lambda$, builds the empirical distributions of the interarrival times $X_i$ and of the arrival times $T_k$, compares them with the theoretical Exponential and Erlang (Gamma) laws via histograms, ECDFs and Kolmogorov&ndash;Smirnov tests, and proves every theoretical result. <strong>Part 2</strong> repeats the least-squares regression exercise with a parabola $\hat{y} = b_0 + b_1 x + b_2 x^2$ and discusses the coefficient of determination $R^2$: what changes with respect to the straight line, and exactly when it coincides with the squared Pearson coefficient $r^2$.
+      </p>
+
+      <div class="part-jump-row">
+        <a href="#part1" class="part-jump-link"><span class="mono">Part 1</span> Poisson Process: Arrival &amp; Interarrival Times</a>
+        <a href="#part2" class="part-jump-link"><span class="mono">Part 2</span> Parabolic Regression &amp; the Coefficient $R^2$</a>
+      </div>
+    </header>
+
+    <!-- =========================================================================
+         PART 1 — POISSON PROCESS
+         ========================================================================= -->
+    <div class="part-divider" id="part1">
+      <span class="part-chip">Part 1</span>
+      <div class="part-divider-text">
+        <h2>Simulation of a Poisson Process with Rate $\lambda$</h2>
+        <p>Exercise 1 &bull; Empirical vs. theoretical distributions of arrival and interarrival times, with proofs.</p>
+      </div>
+      <span class="part-divider-line"></span>
+    </div>
+
+    <section class="workbench-card" aria-label="Part 1: Poisson Process Simulation Laboratory">
+
+      <div class="workbench-header">
+        <div class="workbench-title-group">
+          <div class="exercise-ribbon">Part 1 &bull; Exercise 1 &bull; Stochastic Simulation Laboratory</div>
+          <h2>Poisson Process Simulator &amp; Distribution Fitting</h2>
+          <p>Each path is generated from i.i.d. interarrival times $X_i = -\ln(U_i)/\lambda$, $U_i \sim \mathcal{U}(0,1)$; arrival times are the partial sums $T_k = X_1 + \dots + X_k$.</p>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="btnResimulate" class="tab-pill active" style="border-radius: var(--radius-md);">
+            Resimulate (new seed)
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-grid">
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>Rate $\lambda$ (arrivals / unit time)</span>
+            <span class="control-val-badge" id="valLambda">λ = 1.5</span>
+          </div>
+          <input type="range" class="range-slider" id="sliderLambda" min="0.2" max="5" step="0.1" value="1.5">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>Arrival index $k$ (for $T_k$)</span>
+            <span class="control-val-badge" id="valK">k = 3</span>
+          </div>
+          <input type="range" class="range-slider" id="sliderK" min="1" max="15" step="1" value="3">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>Observation window $[0, T]$</span>
+            <span class="control-val-badge" id="valHorizon">T = 6.0</span>
+          </div>
+          <input type="range" class="range-slider" id="sliderHorizon" min="1" max="20" step="0.5" value="6">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>Independent paths $M$</span>
+            <span class="control-val-badge" id="valPaths">M = 2000</span>
+          </div>
+          <input type="range" class="range-slider" id="sliderPaths" min="100" max="5000" step="100" value="2000">
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div class="tab-pills-row" style="margin-bottom: 0;">
+          <button class="tab-pill active" data-view="pdf">Density View (Histogram vs. PDF)</button>
+          <button class="tab-pill" data-view="cdf">Distribution View (ECDF vs. CDF)</button>
+        </div>
+        <span class="mono" style="font-size: 0.76rem; color: var(--text-muted);" id="lblSeed">seed = 2026</span>
+      </div>
+
+      <!-- Summary Metrics -->
+      <div class="stats-summary-grid">
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Interarrival $X_i$</span>
+            <span class="mono">$\sim \mathrm{Exp}(\lambda)$</span>
+          </div>
+          <div class="stat-box-value" id="statMeanX">0.000</div>
+          <div class="stat-box-sub" id="statMeanXSub">…</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Arrival time $T_k$</span>
+            <span class="mono">$\sim \mathrm{Erlang}(k, \lambda)$</span>
+          </div>
+          <div class="stat-box-value" id="statMeanTk" style="color: var(--accent-primary);">0.000</div>
+          <div class="stat-box-sub" id="statMeanTkSub">…</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Count $N(T)$</span>
+            <span class="mono">$\sim \mathrm{Poisson}(\lambda T)$</span>
+          </div>
+          <div class="stat-box-value" id="statMeanN" style="color: var(--status-completed-text);">0.000</div>
+          <div class="stat-box-sub" id="statMeanNSub">…</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Memorylessness</span>
+            <span class="mono">$P(X&gt;s+t \mid X&gt;s)$</span>
+          </div>
+          <div class="stat-box-value" id="statMemory">0.000</div>
+          <div class="stat-box-sub" id="statMemorySub">…</div>
+        </div>
+      </div>
+
+      <!-- Verification Banner -->
+      <div class="verification-banner" id="bannerPoisson">
+        <div>
+          <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 4px;">
+            Kolmogorov&ndash;Smirnov Goodness-of-Fit ($\alpha = 0.05$)
+          </div>
+          <div id="bannerPoissonText" style="font-size: 0.94rem; font-weight: 600; color: var(--text-main);">
+            Computing&hellip;
+          </div>
+        </div>
+        <div class="verification-badge" id="badgePoisson">
+          Theory Confirmed
+        </div>
+      </div>
+
+      <!-- Visualizations -->
+      <div class="dual-canvas-grid">
+        <div class="canvas-card">
+          <div class="canvas-header">
+            <span class="canvas-title">Sample Paths of the Counting Process $N(t)$</span>
+            <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);">Right-continuous unit jumps at $T_1 &lt; T_2 &lt; \dots$</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvasPaths" class="viz-canvas"></canvas>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">
+            Each staircase is one realization. Ticks on the time axis mark the arrival epochs of the first path; the dashed line is the mean function $\mathbb{E}[N(t)] = \lambda t$.
+          </div>
+        </div>
+
+        <div class="canvas-card">
+          <div class="canvas-header">
+            <span class="canvas-title">Counts $N(T)$ vs. Poisson$(\lambda T)$</span>
+            <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);" id="lblTvd">TV distance</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvasCounts" class="viz-canvas"></canvas>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">
+            Relative frequency of the number of arrivals in $[0, T]$ across the $M$ paths, against $P(N(T) = n) = e^{-\lambda T}(\lambda T)^n / n!$.
+          </div>
+        </div>
+      </div>
+
+      <div class="dual-canvas-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="canvas-card">
+          <div class="canvas-header">
+            <span class="canvas-title">Interarrival Times $X_i = T_i - T_{i-1}$</span>
+            <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);" id="lblKsX">KS</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvasInter" class="viz-canvas"></canvas>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">
+            The first $n_0$ interarrival times of every path ($n_0$ fixed in advance, i.i.d. by Theorem 2) vs. $f_X(x) = \lambda e^{-\lambda x}$, $F_X(x) = 1 - e^{-\lambda x}$. The gap straddling $T$ is excluded because it is length-biased (inspection paradox).
+          </div>
+        </div>
+
+        <div class="canvas-card">
+          <div class="canvas-header">
+            <span class="canvas-title" id="titleArrival">…</span>
+            <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);" id="lblKsTk">KS</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvasArrival" class="viz-canvas"></canvas>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">
+            One value of $T_k$ per path vs. the Erlang density $f_{T_k}(t) = \dfrac{\lambda^k t^{k-1}}{(k-1)!} e^{-\lambda t}$. Move the $k$ slider: the shape goes from exponential ($k=1$) to bell-shaped (CLT).
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-card full-canvas-grid">
+        <div class="canvas-header">
+          <span class="canvas-title">Arrival Epochs Inside $[0, T]$ &mdash; Conditional Uniformity</span>
+          <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);" id="lblKsU">KS</span>
+        </div>
+        <div class="canvas-wrapper short">
+          <canvas id="canvasUniform" class="viz-canvas"></canvas>
+        </div>
+        <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">
+          Pooling every arrival epoch $T_i \le T$: given $N(T) = n$, the unordered epochs are i.i.d. $\mathcal{U}(0, T)$, so their empirical density must be flat at height $1/T$.
+        </div>
+      </div>
+
+      <!-- Moments comparison table -->
+      <div class="data-table-wrapper" style="max-height: none;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;">Quantity</th>
+              <th>Sample size</th>
+              <th>Empirical mean</th>
+              <th>Theoretical mean</th>
+              <th>Empirical variance</th>
+              <th>Theoretical variance</th>
+              <th>KS $D_n$</th>
+              <th>Critical $1.358/\sqrt{n}$</th>
+              <th>$p$-value</th>
+              <th style="text-align:center;">Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="tblMomentsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Part 1 Theory -->
+    <section class="theory-section" aria-label="Part 1 Theoretical Framework and Proofs" style="margin-top: 8px;">
+
+      <!-- Theory Card 1 -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          1. Definition of the Poisson Process and the Law of $N(t)$
+        </h3>
+        <p>
+          A counting process $\{N(t)\}_{t \ge 0}$ is a <strong>homogeneous Poisson process with rate $\lambda &gt; 0$</strong> if:
+        </p>
+        <ul>
+          <li><strong>(i)</strong> $N(0) = 0$;</li>
+          <li><strong>(ii) Independent increments:</strong> counts on disjoint intervals are independent random variables;</li>
+          <li><strong>(iii) Stationary increments:</strong> the law of $N(s+t) - N(s)$ depends only on $t$;</li>
+          <li><strong>(iv) Orderliness:</strong> $P(N(h) = 1) = \lambda h + o(h)$ and $P(N(h) \ge 2) = o(h)$ as $h \to 0$.</li>
+        </ul>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Theorem 1: $N(t) \sim \mathrm{Poisson}(\lambda t)$ &mdash; Proof via the Kolmogorov forward equations</div>
+          <p style="margin-bottom: 8px; color: var(--text-main);">
+            Let $p_n(t) = P(N(t) = n)$. By (ii)&ndash;(iv), conditioning on what happens in $(t, t+h]$:
+          </p>
+          $$p_0(t+h) = p_0(t)\,P(N(h) = 0) = p_0(t)\,(1 - \lambda h + o(h)) \implies p_0'(t) = -\lambda p_0(t),\; p_0(0) = 1 \implies p_0(t) = e^{-\lambda t}.$$
+          $$p_n(t+h) = p_n(t)(1 - \lambda h) + p_{n-1}(t)\,\lambda h + o(h) \implies p_n'(t) = -\lambda p_n(t) + \lambda p_{n-1}(t), \quad n \ge 1.$$
+          <p style="margin: 10px 0 8px; color: var(--text-main);">
+            Multiplying by $e^{\lambda t}$: $\frac{d}{dt}\big(e^{\lambda t}p_n(t)\big) = \lambda e^{\lambda t}p_{n-1}(t)$. By induction, if $e^{\lambda t}p_{n-1}(t) = (\lambda t)^{n-1}/(n-1)!$ then integrating with $p_n(0) = 0$:
+          </p>
+          $$e^{\lambda t}p_n(t) = \int_0^t \lambda \frac{(\lambda s)^{n-1}}{(n-1)!}\,ds = \frac{(\lambda t)^n}{n!} \implies \boxed{P(N(t) = n) = e^{-\lambda t}\frac{(\lambda t)^n}{n!}} \qquad \blacksquare$$
+        </div>
+        <p>
+          Consequently $\mathbb{E}[N(t)] = \mathrm{Var}[N(t)] = \lambda t$: the empirical <strong>dispersion index</strong> $\mathrm{Var}/\mathrm{Mean}$ in the simulator stays close to $1$, which is the fingerprint of Poisson counts.
+        </p>
+      </article>
+
+      <!-- Theory Card 2 -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          2. Interarrival Times are i.i.d. Exponential$(\lambda)$
+        </h3>
+        <p>
+          Define the arrival times $T_0 = 0$, $T_n = \inf\{t : N(t) \ge n\}$ and the interarrival times $X_n = T_n - T_{n-1}$.
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Theorem 2: $X_1, X_2, \dots \overset{\text{i.i.d.}}{\sim} \mathrm{Exp}(\lambda)$</div>
+          <p style="margin-bottom: 8px; color: var(--text-main);">
+            <strong>First interarrival.</strong> The first arrival happens after $t$ iff there is no arrival in $[0, t]$:
+          </p>
+          $$P(X_1 &gt; t) = P(N(t) = 0) = e^{-\lambda t} \implies F_{X_1}(t) = 1 - e^{-\lambda t},\quad f_{X_1}(t) = \lambda e^{-\lambda t},\; t \ge 0.$$
+          <p style="margin: 10px 0 8px; color: var(--text-main);">
+            <strong>Subsequent interarrivals.</strong> Condition on $X_1 = s_1, \dots, X_{n-1} = s_{n-1}$, i.e. on the history up to $T_{n-1} = s := s_1 + \dots + s_{n-1}$. The event $\{X_n &gt; t\}$ is the event "no arrival in $(s, s+t]$", which involves only the increment $N(s+t) - N(s)$; by independent increments it is independent of the past, and by stationary increments:
+          </p>
+          $$P(X_n &gt; t \mid X_1 = s_1, \dots, X_{n-1} = s_{n-1}) = P\big(N(s+t) - N(s) = 0\big) = P(N(t) = 0) = e^{-\lambda t}.$$
+          <p style="margin: 10px 0 4px; color: var(--text-main);">
+            The conditional law does not depend on $(s_1, \dots, s_{n-1})$, so $X_n$ is independent of $X_1, \dots, X_{n-1}$ and has the same $\mathrm{Exp}(\lambda)$ law. (Rigorously, $T_{n-1}$ is a stopping time and one uses the strong Markov property of the process.) $\qquad \blacksquare$
+          </p>
+        </div>
+
+        <ul>
+          <li><strong>Moments:</strong> $\mathbb{E}[X] = \int_0^\infty \lambda x e^{-\lambda x}dx = 1/\lambda$, $\;\mathbb{E}[X^2] = 2/\lambda^2$, so $\mathrm{Var}[X] = 1/\lambda^2$.</li>
+          <li><strong>Memorylessness:</strong> $P(X &gt; s + t \mid X &gt; s) = \frac{e^{-\lambda(s+t)}}{e^{-\lambda s}} = e^{-\lambda t} = P(X &gt; t)$. The simulator estimates both sides with $s = 1/\lambda$, $t = 0.5/\lambda$.</li>
+          <li><strong>Converse (constructive definition):</strong> if $X_i$ are i.i.d. $\mathrm{Exp}(\lambda)$ and $N(t) = \max\{n : X_1 + \dots + X_n \le t\}$, then $N$ is a Poisson process of rate $\lambda$. This is exactly how the paths above are generated.</li>
+          <li><strong>Inspection paradox (a simulation caveat):</strong> the gap $X_{N(T)+1}$ that contains the fixed time $T$ is <em>not</em> $\mathrm{Exp}(\lambda)$. Its length is $A + B$, where the age $A = T - T_{N(T)}$ is distributed as $\min(\mathrm{Exp}(\lambda), T)$ and the residual life $B$ is $\mathrm{Exp}(\lambda)$ (memorylessness). Its mean tends to $2/\lambda$. Collecting "every gap until the path passes $T$" therefore biases the empirical distribution, so the simulator pools a fixed number $n_0$ of gaps per path.</li>
+        </ul>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Simulation Lemma: Inverse-Transform Sampling of $\mathrm{Exp}(\lambda)$</div>
+          $$U \sim \mathcal{U}(0,1),\;\; X = -\tfrac{1}{\lambda}\ln U \implies P(X &gt; x) = P\big(\ln U &lt; -\lambda x\big) = P\big(U &lt; e^{-\lambda x}\big) = e^{-\lambda x}.$$
+        </div>
+      </article>
+
+      <!-- Theory Card 3 -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          3. Arrival Times $T_k$ follow the Erlang (Gamma) Distribution
+        </h3>
+        <p>
+          Since $T_k = X_1 + \dots + X_k$ is a sum of $k$ i.i.d. exponentials, its law is the <strong>Erlang distribution</strong> $\mathrm{Gamma}(k, \lambda)$ with integer shape $k$. We give two independent proofs.
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Theorem 3: $T_k \sim \mathrm{Erlang}(k, \lambda)$ &mdash; Proof A (event equivalence)</div>
+          <p style="margin-bottom: 8px; color: var(--text-main);">
+            The $k$-th arrival has occurred by time $t$ iff at least $k$ arrivals happened in $[0, t]$: $\{T_k \le t\} = \{N(t) \ge k\}$. Hence
+          </p>
+          $$F_{T_k}(t) = P(N(t) \ge k) = 1 - \sum_{j=0}^{k-1} e^{-\lambda t}\frac{(\lambda t)^j}{j!}.$$
+          <p style="margin: 10px 0 8px; color: var(--text-main);">
+            Differentiating, the sum telescopes:
+          </p>
+          $$f_{T_k}(t) = \sum_{j=0}^{k-1}\lambda e^{-\lambda t}\frac{(\lambda t)^j}{j!} - \sum_{j=1}^{k-1}\lambda e^{-\lambda t}\frac{(\lambda t)^{j-1}}{(j-1)!} = \boxed{\lambda e^{-\lambda t}\frac{(\lambda t)^{k-1}}{(k-1)!}}, \quad t \ge 0. \qquad \blacksquare$$
+        </div>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Proof B (moment generating functions / convolution)</div>
+          $$M_X(s) = \mathbb{E}[e^{sX}] = \int_0^\infty \lambda e^{-(\lambda - s)x}dx = \frac{\lambda}{\lambda - s}\;(s &lt; \lambda) \implies M_{T_k}(s) = \prod_{i=1}^k M_{X_i}(s) = \Big(\frac{\lambda}{\lambda - s}\Big)^k,$$
+          <p style="margin: 8px 0 4px; color: var(--text-main);">
+            which is the MGF of $\mathrm{Gamma}(k, \lambda)$; by uniqueness of the MGF the laws coincide. Equivalently, by induction on the convolution $f_{T_{k+1}}(t) = \int_0^t f_{T_k}(s)\,\lambda e^{-\lambda(t-s)}ds = \lambda^{k+1}e^{-\lambda t}\int_0^t \frac{s^{k-1}}{(k-1)!}ds = \lambda e^{-\lambda t}\frac{(\lambda t)^k}{k!}$. $\qquad \blacksquare$
+          </p>
+        </div>
+
+        <ul>
+          <li><strong>Moments:</strong> by linearity and independence, $\mathbb{E}[T_k] = k/\lambda$ and $\mathrm{Var}[T_k] = k/\lambda^2$.</li>
+          <li><strong>Shape:</strong> $k = 1$ recovers $\mathrm{Exp}(\lambda)$; the mode is $(k-1)/\lambda$; for large $k$ the CLT gives $T_k \approx \mathcal{N}(k/\lambda, k/\lambda^2)$, visible in the simulator as the histogram becomes bell-shaped.</li>
+        </ul>
+      </article>
+
+      <!-- Theory Card 4 -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 12l2 2 4-4"></path>
+            <circle cx="12" cy="12" r="10"></circle>
+          </svg>
+          4. Joint Law of the Arrival Times and Conditional Uniformity
+        </h3>
+        <p>
+          The joint density of $(T_1, \dots, T_n)$ follows from the change of variables $t_i = x_1 + \dots + x_i$ (unit Jacobian) applied to the product of exponential densities:
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Joint density of the first $n$ arrival times</div>
+          $$f_{T_1,\dots,T_n}(t_1, \dots, t_n) = \prod_{i=1}^n \lambda e^{-\lambda(t_i - t_{i-1})} = \lambda^n e^{-\lambda t_n}, \qquad 0 &lt; t_1 &lt; \dots &lt; t_n.$$
+        </div>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Theorem 4: Given $N(T) = n$, $(T_1, \dots, T_n) \overset{d}{=}$ order statistics of $n$ i.i.d. $\mathcal{U}(0, T)$</div>
+          <p style="margin-bottom: 8px; color: var(--text-main);">
+            The event $\{T_1 \in dt_1, \dots, T_n \in dt_n, N(T) = n\}$ means the first $n$ arrivals are at $t_1 &lt; \dots &lt; t_n \le T$ and $X_{n+1} &gt; T - t_n$:
+          </p>
+          $$f(t_1, \dots, t_n \mid N(T) = n) = \frac{\lambda^n e^{-\lambda t_n}\cdot e^{-\lambda(T - t_n)}}{e^{-\lambda T}(\lambda T)^n/n!} = \frac{n!}{T^n}, \qquad 0 &lt; t_1 &lt; \dots &lt; t_n \le T,$$
+          <p style="margin: 8px 0 4px; color: var(--text-main);">
+            which is exactly the joint density of the order statistics of $n$ i.i.d. $\mathcal{U}(0, T)$ variables. Since this holds for every $n$, the pooled epochs $T_i \le T$ are uniform on $[0, T]$, with mean $T/2$ and variance $T^2/12$. $\qquad \blacksquare$
+          </p>
+        </div>
+
+        <p>
+          <strong>Summary of what the simulator verifies:</strong> the four empirical laws, interarrival times, $k$-th arrival times, counts and arrival epochs in a window, all match the theoretical Exponential, Erlang, Poisson and Uniform laws. Agreement is measured by the moments and by Kolmogorov&ndash;Smirnov statistics $D_n = \sup_x |\hat{F}_n(x) - F(x)|$. By the Glivenko&ndash;Cantelli theorem, $D_n \to 0$ almost surely as $M \to \infty$, and $\sqrt{n}D_n$ converges in law to the Kolmogorov distribution (critical value $\approx 1.358$ at $\alpha = 0.05$).
+        </p>
+      </article>
+    </section>
+
+    <!-- =========================================================================
+         PART 2 — PARABOLIC REGRESSION
+         ========================================================================= -->
+    <div class="part-divider" id="part2">
+      <span class="part-chip">Part 2</span>
+      <div class="part-divider-text">
+        <h2>Least-Squares Regression with a Parabola</h2>
+        <p>Exercise 2 &bull; The coefficient of determination $R^2$ vs. the linear case and vs. the squared Pearson coefficient $r^2$.</p>
+      </div>
+      <span class="part-divider-line"></span>
+    </div>
+
+    <section class="workbench-card" aria-label="Part 2: Parabolic Regression Workbench">
+
+      <div class="workbench-header">
+        <div class="workbench-title-group">
+          <div class="exercise-ribbon">Part 2 &bull; Exercise 2 &bull; Interactive Regression Laboratory</div>
+          <h2>Parabolic Least Squares &amp; Coefficient of Determination</h2>
+          <p>Select a preset, enter arbitrary $(x_i, y_i)$ pairs, generate a noisy parabola, or click on the scatter plot to add points. Both the straight line and the parabola are fitted by OLS.</p>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="btnToggleCustom" class="tab-pill" style="border-radius: var(--radius-md);">
+            Custom $(x, y)$ Input
+          </button>
+          <button id="btnToggleGenerator" class="tab-pill" style="border-radius: var(--radius-md);">
+            Synthetic Generator
+          </button>
+          <button id="btnResetPreset" class="tab-pill" style="border-radius: var(--radius-md);">
+            Reset Preset
+          </button>
+        </div>
+      </div>
+
+      <!-- Dataset Preset Grid -->
+      <div class="dataset-selector-grid">
+        <button class="dataset-card-btn active" data-dataset="projectile">
+          <div class="dataset-card-header">
+            <span class="dataset-card-title">Projectile Trajectory</span>
+            <span class="dataset-badge pos">$R^2_{\text{quad}} \gg r^2$</span>
+          </div>
+          <div class="dataset-desc">Concave arc: the straight line misses the curvature completely, the parabola explains almost all variance.</div>
+        </button>
+
+        <button class="dataset-card-btn" data-dataset="symmetric_square">
+          <div class="dataset-card-header">
+            <span class="dataset-card-title">Symmetric $Y \approx X^2$</span>
+            <span class="dataset-badge zero">$r \approx 0,\; R^2 \approx 1$</span>
+          </div>
+          <div class="dataset-desc">The HW&nbsp;9 counterexample: uncorrelated but strongly dependent. Linear $R^2 = r^2 \approx 0$, parabolic $R^2 \approx 1$.</div>
+        </button>
+
+        <button class="dataset-card-btn" data-dataset="nearly_linear">
+          <div class="dataset-card-header">
+            <span class="dataset-card-title">Essentially Linear Trend</span>
+            <span class="dataset-badge pos">$R^2_{\text{quad}} \approx r^2$</span>
+          </div>
+          <div class="dataset-desc">$\hat{b}_2 \approx 0$: the extra term adds almost nothing, so $R^2_{\text{quad}}$ nearly coincides with $r^2$.</div>
+        </button>
+
+        <button class="dataset-card-btn" data-dataset="convex_growth">
+          <div class="dataset-card-header">
+            <span class="dataset-card-title">Convex Monotone Growth</span>
+            <span class="dataset-badge neg">$r$ high, still curved</span>
+          </div>
+          <div class="dataset-desc">A high $r$ does not certify linearity: residuals of the line show a U-shaped pattern that the parabola absorbs.</div>
+        </button>
+      </div>
+
+      <!-- Custom Input Drawer -->
+      <div id="customInputBox" class="custom-input-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+          <label for="txtCustomData" style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);">
+            Enter arbitrary $(x_i, y_i)$ pairs (one pair per line):
+          </label>
+          <span style="font-size: 0.74rem; color: var(--text-muted);">Format: "x, y" or "x y" (at least 4 points with 3 distinct $x$ values)</span>
+        </div>
+        <textarea id="txtCustomData" class="custom-textarea" placeholder="-2, 4.1&#10;-1, 1.2&#10;0, 0.1&#10;1, 0.9&#10;2, 4.2"></textarea>
+        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+          <button id="btnParseCustom" class="tab-pill active" style="border-radius: var(--radius-sm); padding: 6px 14px;">Fit Line &amp; Parabola</button>
+        </div>
+      </div>
+
+      <!-- Synthetic Generator Drawer -->
+      <div id="generatorBox" class="custom-input-box">
+        <div class="controls-grid" style="margin-bottom: 12px; padding: 0; border: none;">
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>Intercept $\beta_0$</span>
+              <span class="control-val-badge" id="valGenB0">β₀ = 2.0</span>
+            </div>
+            <input type="range" class="range-slider" id="sliderGenB0" min="-10" max="10" step="0.5" value="2">
+          </div>
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>Linear coefficient $\beta_1$</span>
+              <span class="control-val-badge" id="valGenB1">β₁ = 1.0</span>
+            </div>
+            <input type="range" class="range-slider" id="sliderGenB1" min="-4" max="4" step="0.1" value="1">
+          </div>
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>Curvature $\beta_2$</span>
+              <span class="control-val-badge" id="valGenB2">β₂ = 0.50</span>
+            </div>
+            <input type="range" class="range-slider" id="sliderGenB2" min="-1.5" max="1.5" step="0.05" value="0.5">
+          </div>
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>Noise $\sigma$</span>
+              <span class="control-val-badge" id="valGenSigma">σ = 1.5</span>
+            </div>
+            <input type="range" class="range-slider" id="sliderGenSigma" min="0" max="8" step="0.1" value="1.5">
+          </div>
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>Sample size $n$ ($x \sim \mathcal{U}(-5, 5)$)</span>
+              <span class="control-val-badge" id="valGenN">n = 40</span>
+            </div>
+            <input type="range" class="range-slider" id="sliderGenN" min="6" max="150" step="1" value="40">
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end;">
+          <button id="btnGenerate" class="tab-pill active" style="border-radius: var(--radius-sm); padding: 6px 14px;">Generate &amp; Fit</button>
+        </div>
+      </div>
+
+      <!-- Display toggles -->
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div class="tab-pills-row" style="margin-bottom: 0;">
+          <button class="tab-pill active" id="toggleQuad">Parabola</button>
+          <button class="tab-pill active" id="toggleLin">Straight Line</button>
+          <button class="tab-pill active" id="toggleRes">Parabolic Residuals</button>
+        </div>
+        <span style="font-size: 0.76rem; color: var(--text-muted);">
+          Tip: Click anywhere inside the scatter plot to add a new $(x, y)$ point.
+        </span>
+      </div>
+
+      <!-- Summary Metrics -->
+      <div class="stats-summary-grid">
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Parabola</span>
+            <span class="mono">$b_0 + b_1x + b_2x^2$</span>
+          </div>
+          <div class="stat-box-value" id="statB2" style="color: var(--status-completed-text);">b₂ = 0.000</div>
+          <div class="stat-box-sub" id="statEqQuad">ŷ = …</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>$R^2$ Parabola</span>
+            <span class="mono">$1 - \mathrm{SSE}/\mathrm{SST}$</span>
+          </div>
+          <div class="stat-box-value" id="statR2Quad" style="color: var(--status-completed-text);">0.0000</div>
+          <div class="stat-box-sub" id="statR2QuadSub">…</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>$R^2$ Line $= r^2$</span>
+            <span class="mono">$a + bx$</span>
+          </div>
+          <div class="stat-box-value" id="statR2Lin" style="color: var(--accent-primary);">0.0000</div>
+          <div class="stat-box-sub" id="statR2LinSub">…</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Multiple corr.</span>
+            <span class="mono">$r_{y\hat{y}}^2$</span>
+          </div>
+          <div class="stat-box-value" id="statRyy">0.0000</div>
+          <div class="stat-box-sub" id="statRyySub">…</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-box-title">
+            <span>Gain from $x^2$</span>
+            <span class="mono">$F$-test $H_0{:}\,\beta_2 = 0$</span>
+          </div>
+          <div class="stat-box-value" id="statDelta">ΔR² = 0.000</div>
+          <div class="stat-box-sub" id="statDeltaSub">F = …</div>
+        </div>
+      </div>
+
+      <!-- Verification Banner -->
+      <div class="verification-banner" id="bannerR2">
+        <div>
+          <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 4px;">
+            Does $R^2_{\text{quad}}$ coincide with $r^2$? &mdash; Decomposition $R^2_{\text{quad}} = r^2 + (1 - r^2)\,r^2_{y x^2 \cdot x}$
+          </div>
+          <div id="bannerR2Text" style="font-size: 0.94rem; font-weight: 600; color: var(--text-main);">
+            Computing&hellip;
+          </div>
+        </div>
+        <div class="verification-badge" id="badgeR2">
+          Identity Verified
+        </div>
+      </div>
+
+      <!-- Variance decomposition -->
+      <div class="decomp-card">
+        <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 6px;">
+          Variance decomposition $\mathrm{SST} = \mathrm{SSR} + \mathrm{SSE}$ (bar length = SST)
+        </div>
+        <div class="decomp-row">
+          <span>Straight line</span>
+          <div class="decomp-bar"><div class="decomp-ssr" id="barSsrLin" style="width: 50%;"></div><div class="decomp-sse" id="barSseLin" style="width: 50%;"></div></div>
+          <span class="mono" id="lblDecompLin">R² = 0.000</span>
+        </div>
+        <div class="decomp-row">
+          <span>Parabola</span>
+          <div class="decomp-bar"><div class="decomp-ssr quad" id="barSsrQuad" style="width: 50%;"></div><div class="decomp-sse" id="barSseQuad" style="width: 50%;"></div></div>
+          <span class="mono" id="lblDecompQuad">R² = 0.000</span>
+        </div>
+        <div class="decomp-legend">
+          <span style="--swatch: #6366f1;">SSR (explained), line</span>
+          <span style="--swatch: #10b981;">SSR (explained), parabola</span>
+          <span style="--swatch: rgba(234, 88, 12, 0.5);">SSE (residual)</span>
+          <span id="lblDecompNums" class="mono" style="--swatch: transparent;"></span>
+        </div>
+      </div>
+
+      <!-- Normal equations with current numbers -->
+      <div class="normal-eq-box">
+        <div class="math-callout-title">Normal equations $(\mathbf{X}^\top\mathbf{X})\,\hat{\boldsymbol\beta} = \mathbf{X}^\top\mathbf{y}$ for the current data</div>
+        <div id="normalEqDisplay">…</div>
+      </div>
+
+      <!-- Visualizations -->
+      <div class="dual-canvas-grid">
+        <div class="canvas-card">
+          <div class="canvas-header">
+            <span class="canvas-title">Scatter Plot, Least-Squares Parabola &amp; Line</span>
+            <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);" id="lblVertex">Vertex</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvasFit" class="viz-canvas"></canvas>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">
+            <strong>Emerald:</strong> OLS parabola (minimizes $\sum (y_i - b_0 - b_1x_i - b_2x_i^2)^2$). <strong>Indigo dashed:</strong> OLS straight line. Dotted horizontal: the mean $\bar{y}$, i.e. the "no-model" baseline defining SST.
+          </div>
+        </div>
+
+        <div class="canvas-card">
+          <div class="canvas-header">
+            <span class="canvas-title">Residual Plot: Line vs. Parabola</span>
+            <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);">$e_i$ vs. $x_i$</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvasResid" class="viz-canvas"></canvas>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">
+            When the truth is curved, linear residuals follow a systematic parabola-shaped pattern. Parabolic residuals scatter around $0$ without structure.
+          </div>
+        </div>
+      </div>
+
+      <!-- Observation Table -->
+      <div class="data-table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="text-align:center;">$i$</th>
+              <th>$x_i$</th>
+              <th>$y_i$</th>
+              <th>$\hat{y}_i^{\,\text{lin}}$</th>
+              <th>$e_i^{\,\text{lin}}$</th>
+              <th>$\hat{y}_i^{\,\text{quad}}$</th>
+              <th>$e_i^{\,\text{quad}}$</th>
+              <th>$(\hat{y}_i^{\,\text{quad}} - \bar{y})^2$</th>
+            </tr>
+          </thead>
+          <tbody id="tblFitBody"></tbody>
+          <tfoot id="tblFitFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Part 2 Theory -->
+    <section class="theory-section" aria-label="Part 2 Theoretical Framework" style="margin-top: 8px;">
+
+      <!-- Theory Card 5 -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20c4-14 14-14 18 0"></path>
+          </svg>
+          5. Fitting a Parabola by Least Squares
+        </h3>
+        <p>
+          We replace the straight line $\hat{y} = a + bx$ of Homework 9 with the parabola $\hat{y} = b_0 + b_1 x + b_2 x^2$ and minimize the sum of squared vertical errors:
+        </p>
+        <div class="math-callout">
+          <div class="math-callout-title">Objective function &amp; normal equations</div>
+          $$S(b_0, b_1, b_2) = \sum_{i=1}^n \big(y_i - b_0 - b_1 x_i - b_2 x_i^2\big)^2, \qquad \frac{\partial S}{\partial b_j} = -2\sum_{i=1}^n x_i^{\,j}\big(y_i - b_0 - b_1x_i - b_2x_i^2\big) = 0,\;\; j = 0,1,2.$$
+          $$\begin{pmatrix} n & \sum x_i & \sum x_i^2 \\ \sum x_i & \sum x_i^2 & \sum x_i^3 \\ \sum x_i^2 & \sum x_i^3 & \sum x_i^4 \end{pmatrix}\begin{pmatrix} b_0 \\ b_1 \\ b_2 \end{pmatrix} = \begin{pmatrix} \sum y_i \\ \sum x_i y_i \\ \sum x_i^2 y_i \end{pmatrix} \iff \mathbf{X}^\top\mathbf{X}\,\hat{\boldsymbol\beta} = \mathbf{X}^\top\mathbf{y},\quad \mathbf{X} = \big[\mathbf{1}\;\; \mathbf{x}\;\; \mathbf{x}^2\big].$$
+        </div>
+        <ul>
+          <li><strong>Existence &amp; uniqueness:</strong> $S$ is a convex quadratic with Hessian $2\mathbf{X}^\top\mathbf{X}$. For any $\mathbf{v} \ne 0$, $\mathbf{v}^\top\mathbf{X}^\top\mathbf{X}\mathbf{v} = \|\mathbf{X}\mathbf{v}\|^2 = \sum_i (v_0 + v_1x_i + v_2x_i^2)^2$, which vanishes only if the polynomial $v_0 + v_1x + v_2x^2$ has every $x_i$ as a root. A nonzero polynomial of degree $\le 2$ has at most $2$ roots, so <strong>with at least 3 distinct $x_i$</strong> the matrix is positive definite and $\hat{\boldsymbol\beta} = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}$ is the unique global minimizer.</li>
+          <li><strong>Still linear regression:</strong> the model is nonlinear in $x$ but <em>linear in the parameters</em>, so all OLS geometry (orthogonal projection of $\mathbf{y}$ onto the column space of $\mathbf{X}$) carries over.</li>
+          <li><strong>Numerics:</strong> the simulator solves the system on the centred and scaled variable $u = (x - \bar{x})/s_x$ (better conditioned than the raw powers of $x$) and maps the coefficients back to $x$.</li>
+          <li><strong>Residual properties:</strong> the three normal equations say that the residual vector is orthogonal to $\mathbf{1}$, $\mathbf{x}$ and $\mathbf{x}^2$. In particular $\sum e_i = 0$, so the fitted values have mean $\overline{\hat{y}} = \bar{y}$. Unlike the straight line, however, the parabola does <em>not</em> pass through the centroid $(\bar{x}, \bar{y})$ in general, since $\overline{x^2} \ne \bar{x}^2$.</li>
+        </ul>
+      </article>
+
+      <!-- Theory Card 6 -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="12" y1="3" x2="12" y2="21"></line>
+          </svg>
+          6. The Coefficient of Determination $R^2$ for the Parabola
+        </h3>
+        <p>
+          With $\mathrm{SST} = \sum (y_i - \bar{y})^2$, $\mathrm{SSR} = \sum (\hat{y}_i - \bar{y})^2$ and $\mathrm{SSE} = \sum (y_i - \hat{y}_i)^2$, the fitted values $\hat{\mathbf{y}} = \mathbf{H}\mathbf{y}$ are the orthogonal projection of $\mathbf{y}$ on $\mathrm{col}(\mathbf{X})$.
+        </p>
+        <div class="math-callout">
+          <div class="math-callout-title">Theorem 5: $\mathrm{SST} = \mathrm{SSR} + \mathrm{SSE}$ and $R^2 = r^2_{y\hat{y}}$ (any model containing an intercept)</div>
+          $$\mathrm{SST} = \sum (y_i - \hat{y}_i + \hat{y}_i - \bar{y})^2 = \mathrm{SSE} + \mathrm{SSR} + 2\sum e_i(\hat{y}_i - \bar{y}),$$
+          <p style="margin: 8px 0; color: var(--text-main);">
+            and the cross term vanishes because $\mathbf{e} \perp \mathrm{col}(\mathbf{X}) \ni \hat{\mathbf{y}}, \mathbf{1}$: $\sum e_i\hat{y}_i = 0$ and $\sum e_i = 0$. Hence $R^2 := 1 - \frac{\mathrm{SSE}}{\mathrm{SST}} = \frac{\mathrm{SSR}}{\mathrm{SST}} \in [0,1]$. Moreover, since $\overline{\hat{y}} = \bar{y}$ and $\sum (y_i - \bar{y})(\hat{y}_i - \bar{y}) = \sum (e_i + \hat{y}_i - \bar{y})(\hat{y}_i - \bar{y}) = \mathrm{SSR}$:
+          </p>
+          $$r^2_{y\hat{y}} = \frac{\big[\sum (y_i - \bar{y})(\hat{y}_i - \bar{y})\big]^2}{\mathrm{SST}\cdot\mathrm{SSR}} = \frac{\mathrm{SSR}^2}{\mathrm{SST}\cdot\mathrm{SSR}} = \frac{\mathrm{SSR}}{\mathrm{SST}} = R^2. \qquad \blacksquare$$
+        </div>
+
+        <p><strong>Differences from the linear case:</strong></p>
+        <ul>
+          <li><strong>$R^2$ is no longer the square of the correlation between $x$ and $y$.</strong> For the straight line $R^2 = r_{xy}^2$ (and also $= b_{Y|X}\,b_{X|Y}$, the Homework 9 identity). For the parabola, $R^2$ is the square of the <em>multiple correlation coefficient</em> $r_{y\hat{y}}$, a Pearson coefficient between $y$ and the fitted values, not between $y$ and $x$.</li>
+          <li><strong>It measures fit to a curve, not linear association.</strong> On $Y = X^2$ with symmetric $X$, $r_{xy} = 0$ yet the parabola gives $R^2 \approx 1$: a low $r$ does not mean "no relationship".</li>
+          <li><strong>Symmetry is lost.</strong> $r_{xy}^2$ is symmetric in $(x, y)$, so the line regressions of $Y$ on $X$ and $X$ on $Y$ share the same $R^2$. Regressing $x$ on $(1, y, y^2)$ gives a different $R^2$ in general.</li>
+          <li><strong>Monotone under nesting:</strong> the line is the parabola with $b_2 = 0$, so $\mathrm{SSE}_{\text{quad}} = \min_{b_0,b_1,b_2} S \le \min_{b_0,b_1} S|_{b_2 = 0} = \mathrm{SSE}_{\text{lin}}$, hence $R^2_{\text{quad}} \ge R^2_{\text{lin}} = r^2$ <em>always</em>, even when the curvature is pure noise. This is why we also report:</li>
+        </ul>
+        <div class="math-callout">
+          <div class="math-callout-title">Adjusted $R^2$ and the nested $F$-test for the quadratic term</div>
+          $$\bar{R}^2 = 1 - (1 - R^2)\frac{n - 1}{n - p - 1}\;\;(p = 1 \text{ line},\; p = 2 \text{ parabola}), \qquad F = \frac{\mathrm{SSE}_{\text{lin}} - \mathrm{SSE}_{\text{quad}}}{\mathrm{SSE}_{\text{quad}}/(n - 3)} = \frac{(R^2_{\text{quad}} - r^2)(n-3)}{1 - R^2_{\text{quad}}} \sim F_{1,\,n-3} \text{ under } H_0{:}\,\beta_2 = 0.$$
+        </div>
+        <ul>
+          <li><strong>The intercept matters:</strong> without the constant column, $\sum e_i \ne 0$ in general, the cross term does not vanish and $1 - \mathrm{SSE}/\mathrm{SST}$ may even be negative. Both of our models contain an intercept.</li>
+        </ul>
+      </article>
+
+      <!-- Theory Card 7 -->
+      <article class="theory-card">
+        <h3>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 12l2 2 4-4"></path>
+            <circle cx="12" cy="12" r="10"></circle>
+          </svg>
+          7. When Does $R^2_{\text{quad}}$ Coincide with the Squared Pearson Coefficient?
+        </h3>
+        <p>
+          Residualize $x^2$ on the line's regressors: $\tilde{\mathbf{z}} = \mathbf{x}^2 - (c_0\mathbf{1} + c_1\mathbf{x})$, with $c_0, c_1$ from OLS, so that $\tilde{\mathbf{z}} \perp \mathbf{1}, \mathbf{x}$. Then $\mathrm{col}(\mathbf{1}, \mathbf{x}, \mathbf{x}^2) = \mathrm{col}(\mathbf{1}, \mathbf{x}) \oplus \mathrm{span}(\tilde{\mathbf{z}})$ is an <strong>orthogonal</strong> decomposition, and projections onto orthogonal subspaces add up.
+        </p>
+
+        <div class="math-callout">
+          <div class="math-callout-title">Theorem 6: $R^2_{\text{quad}} = r^2 + (1 - r^2)\, r^2_{y x^2\cdot x}$</div>
+          $$\hat{\mathbf{y}}_{\text{quad}} = \hat{\mathbf{y}}_{\text{lin}} + \hat{b}_2\,\tilde{\mathbf{z}}, \qquad \hat{b}_2 = \frac{\langle \mathbf{y}, \tilde{\mathbf{z}}\rangle}{\|\tilde{\mathbf{z}}\|^2} = \frac{\langle \mathbf{e}_{\text{lin}}, \tilde{\mathbf{z}}\rangle}{\|\tilde{\mathbf{z}}\|^2} \quad \text{(Frisch–Waugh–Lovell)},$$
+          $$\mathrm{SSR}_{\text{quad}} = \mathrm{SSR}_{\text{lin}} + \frac{\langle \mathbf{e}_{\text{lin}}, \tilde{\mathbf{z}}\rangle^2}{\|\tilde{\mathbf{z}}\|^2}.$$
+          <p style="margin: 8px 0; color: var(--text-main);">
+            Dividing by SST and using $\|\mathbf{e}_{\text{lin}}\|^2 = (1 - r^2)\,\mathrm{SST}$, the last term becomes $(1 - r^2)\, r^2_{yx^2\cdot x}$, where $r_{yx^2\cdot x} = \frac{\langle \mathbf{e}_{\text{lin}}, \tilde{\mathbf{z}}\rangle}{\|\mathbf{e}_{\text{lin}}\|\,\|\tilde{\mathbf{z}}\|}$ is the <strong>partial correlation</strong> of $y$ and $x^2$ given $x$. $\qquad \blacksquare$
+          </p>
+        </div>
+
+        <p><strong>Corollary (necessary and sufficient condition):</strong> assuming $r^2 &lt; 1$,</p>
+        <div class="math-callout">
+          <div class="math-callout-title">$R^2_{\text{quad}} = r^2 \iff \hat{b}_2 = 0 \iff r_{yx^2\cdot x} = 0 \iff \sum_{i} e_{i}^{\text{lin}}\, x_i^2 = 0$</div>
+          <p style="margin: 0; color: var(--text-main);">
+            That is, the two coefficients coincide <strong>exactly when the least-squares parabola degenerates into the least-squares line</strong>: the residuals of the straight line carry no component along $x^2$ (they are uncorrelated with $x^2$). In every other case $R^2_{\text{quad}} &gt; r^2$ strictly.
+          </p>
+        </div>
+
+        <ul>
+          <li><strong>Perfect linear data</strong> ($|r| = 1$): $\mathrm{SSE}_{\text{lin}} = 0$, so both equal $1$. A trivial case of coincidence.</li>
+          <li><strong>Points exactly on a line, or with symmetric pure-noise around a line:</strong> $\hat{b}_2 = 0$ (or $\approx 0$), so $R^2_{\text{quad}} = r^2$ (or $\approx$). The <em>Essentially Linear</em> preset shows this, and the $F$-test does not reject $\beta_2 = 0$.</li>
+          <li><strong>Population version:</strong> if $\mathbb{E}[Y \mid X]$ is linear in $X$, then $\beta_2 = 0$ and $R^2_{\text{quad}} - r^2 \to 0$ in probability as $n \to \infty$. In finite samples a small positive gap from fitting noise always remains, which $\bar{R}^2$ penalizes.</li>
+          <li><strong>Symmetric designs</strong> ($\sum (x_i - \bar{x})^3 = 0$, e.g. equally spaced $x$): then $x$ and the centred square $w = (x - \bar{x})^2$ are uncorrelated, since $\sum (x_i - \bar{x})(w_i - \bar{w}) = \sum (x_i - \bar{x})^3 = 0$. Because $\mathrm{col}(\mathbf{1}, \mathbf{x}, \mathbf{w}) = \mathrm{col}(\mathbf{1}, \mathbf{x}, \mathbf{x}^2)$, the two contributions separate: $R^2_{\text{quad}} = r_{xy}^2 + r_{yw}^2$. Note that it is the <em>centred</em> square that matters: when $\bar{x} \ne 0$, $x$ and $x^2$ are strongly correlated and $r_{xy}^2 + r_{yx^2}^2$ can even exceed $1$. On the $Y \approx X^2$ preset ($\bar{x} = 0$), $r_{xy}^2 \approx 0$ and almost all of $R^2$ comes from $r_{yx^2}^2$.</li>
+          <li><strong>Always true:</strong> $R^2_{\text{quad}}$ <em>does</em> equal the square of a Pearson coefficient, namely $r_{y\hat{y}}^2$ (Theorem 5). The linear-case identity $R^2 = r_{xy}^2$ is the special case where $\hat{y}$ is an affine function of $x$, so that $|r_{y\hat{y}}| = |r_{xy}|$.</li>
+        </ul>
+      </article>
+
+    </section>
+
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div class="footer-text">
+        <p>&copy; 2026/2027 Emanuele Orlandi &bull; Master's Degree in Computer Science &amp; Engineering</p>
+        <p class="footer-sub">Sapienza University of Rome &bull; Advanced Statistics &amp; Data Science Laboratory</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/LeleOrlandi02/StatisticsHomework26-27" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub Repository</a>
+        <a href="index.html" class="footer-link">Portfolio Index</a>
+        <a href="homework1.html" class="footer-link">Homework 1 (ECC)</a>
+        <a href="homework2.html" class="footer-link">Homework 2 (Ethereum Pipeline)</a>
+        <a href="homework3.html" class="footer-link">Homework 3 (Cryptanalysis)</a>
+        <a href="homework4.html" class="footer-link">Homework 4 (Stochastic Processes)</a>
+        <a href="homework5.html" class="footer-link">Homework 5 (Welford &amp; Sampling)</a>
+        <a href="homework6.html" class="footer-link">Homework 6 (Integration &amp; Normal CDF)</a>
+        <a href="homework7.html" class="footer-link">Homework 7 (Statistical Independence)</a>
+        <a href="homework8.html" class="footer-link">Homework 8 (Convergence &amp; Bayes)</a>
+        <a href="homework9.html" class="footer-link">Homework 9 (Correlation &amp; Regression)</a>
+        <a href="homework10.html" class="footer-link">Homework 10 (Poisson Process &amp; Parabolic Regression)</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script Modules -->
+  <script src="script.js"></script>
+  <script src="homework10.js"></script>
+
+  <!-- Interactive Workbench Controller -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initHomework10();
+    });
+
+    function initHomework10() {
+      const H = window.Hw10Engine;
+      if (!H) {
+        console.error('Hw10Engine not loaded');
+        return;
+      }
+
+      const $ = id => document.getElementById(id);
+      const fmt = (v, d = 4) => (Number.isFinite(v) ? v.toFixed(d) : '—');
+      const sgn = (v, d = 3) => (v >= 0 ? `+ ${Math.abs(v).toFixed(d)}` : `− ${Math.abs(v).toFixed(d)}`);
+      const pFmt = p => (p < 1e-4 ? p.toExponential(1) : p.toFixed(4));
+
+      // Replace an element's LaTeX content and re-typeset it, serialized through
+      // MathJax's promise chain so it never races the initial page typesetting.
+      let mathChain = Promise.resolve();
+      function setMath(el, html) {
+        const startup = ((window.MathJax && MathJax.startup && MathJax.startup.promise) || Promise.resolve()).catch(() => {});
+        mathChain = mathChain.then(() => startup).then(() => {
+          if (window.MathJax && MathJax.typesetClear) MathJax.typesetClear([el]);
+          el.innerHTML = html;
+          if (window.MathJax && MathJax.typesetPromise) return MathJax.typesetPromise([el]);
+        }).catch(() => {});
+      }
+
+      // =====================================================================
+      // PART 1 — POISSON PROCESS CONTROLLER
+      // =====================================================================
+      const p1 = {
+        lambda: 1.5, k: 3, horizon: 6, paths: 2000, seed: 2026, view: 'pdf', sim: null
+      };
+
+      const sliderLambda = $('sliderLambda');
+      const sliderK = $('sliderK');
+      const sliderHorizon = $('sliderHorizon');
+      const sliderPaths = $('sliderPaths');
+
+      function runSimulation() {
+        p1.sim = H.simulatePoisson({
+          lambda: p1.lambda, k: p1.k, horizon: p1.horizon, paths: p1.paths, seed: p1.seed
+        });
+        renderPart1();
+      }
+
+      function renderPart1() {
+        const s = p1.sim;
+        if (!s) return;
+        const lam = s.lambda, k = s.k;
+
+        $('lblSeed').textContent = `seed = ${s.seed}  •  ${s.interarrivals.length.toLocaleString()} interarrivals simulated`;
+
+        $('statMeanX').textContent = `x̄ = ${fmt(s.statsX.mean)}`;
+        $('statMeanXSub').textContent = `Theory 1/λ = ${fmt(1 / lam)} • s² = ${fmt(s.statsX.variance)} vs 1/λ² = ${fmt(1 / (lam * lam))}`;
+
+        $('statMeanTk').textContent = `T̄₍${k}₎ = ${fmt(s.statsTk.mean)}`;
+        $('statMeanTkSub').textContent = `Theory k/λ = ${fmt(k / lam)} • s² = ${fmt(s.statsTk.variance)} vs k/λ² = ${fmt(k / (lam * lam))}`;
+
+        const disp = s.statsN.variance / s.statsN.mean;
+        $('statMeanN').textContent = `N̄ = ${fmt(s.statsN.mean, 3)}`;
+        $('statMeanNSub').textContent = `λT = ${fmt(lam * s.T, 3)} • Var/Mean = ${fmt(disp, 3)} (theory 1)`;
+
+        $('statMemory').textContent = fmt(s.memoryless.conditional);
+        $('statMemorySub').textContent = `P̂(X > t) = ${fmt(s.memoryless.unconditional)} • e^(−λt) = ${fmt(s.memoryless.theory)} (s = 1/λ, t = 0.5/λ)`;
+
+        const tests = [
+          { name: 'X ~ Exp', ks: s.ksX },
+          { name: `T${k} ~ Erlang`, ks: s.ksTk },
+          { name: 'Epochs ~ U(0,T)', ks: s.ksU }
+        ];
+        const allPass = tests.every(t => t.ks.d <= t.ks.crit);
+        $('bannerPoissonText').innerHTML = tests.map(t =>
+          `${t.name}: D = ${t.ks.d.toFixed(4)} ${t.ks.d <= t.ks.crit ? '≤' : '>'} ${t.ks.crit.toFixed(4)} (p = ${pFmt(t.ks.p)})`
+        ).join(' &nbsp;&bull;&nbsp; ') + ` &nbsp;&bull;&nbsp; N(T) total-variation distance = ${s.tvd.toFixed(4)}`;
+        $('bannerPoisson').classList.toggle('warn', !allPass);
+        $('badgePoisson').classList.toggle('warn', !allPass);
+        $('badgePoisson').textContent = allPass ? 'Theory Confirmed' : 'Sampling Fluctuation';
+
+        $('lblKsX').textContent = `D = ${s.ksX.d.toFixed(4)}, p = ${pFmt(s.ksX.p)}`;
+        $('lblKsTk').textContent = `D = ${s.ksTk.d.toFixed(4)}, p = ${pFmt(s.ksTk.p)}`;
+        $('lblKsU').textContent = `D = ${s.ksU.d.toFixed(4)}, p = ${pFmt(s.ksU.p)}`;
+        $('lblTvd').textContent = `TV distance = ${s.tvd.toFixed(4)}`;
+        $('titleArrival').textContent = `Arrival Time T${toSub(k)} ~ Erlang(${k}, λ)`;
+
+        // Plots
+        H.renderSamplePaths($('canvasPaths'), s);
+        H.renderCountsPanel($('canvasCounts'), s);
+
+        const xMaxX = Math.max(6 / lam, s.interarrivals[Math.floor(s.interarrivals.length * 0.995)] || 1);
+        H.renderContinuousPanel($('canvasInter'), s.interarrivals,
+          x => H.expPdf(x, lam), x => H.expCdf(x, lam),
+          { xMax: xMaxX, mode: p1.view, xLabel: 'Interarrival time x', theoryLabel: `Exp(λ): λe^(−λx)`, theoryCdfLabel: 'Exp CDF 1 − e^(−λx)', accent: 'indigo', ks: true });
+
+        const xMaxTk = Math.max((k + 4 * Math.sqrt(k)) / lam, s.arrivalK[Math.floor(s.arrivalK.length * 0.995)] || 1);
+        H.renderContinuousPanel($('canvasArrival'), s.arrivalK,
+          x => H.erlangPdf(x, k, lam), x => H.erlangCdf(x, k, lam),
+          { xMax: xMaxTk, mode: p1.view, xLabel: `Arrival time T${toSub(k)}`, theoryLabel: `Erlang(${k}, λ) density`, theoryCdfLabel: `Erlang(${k}, λ) CDF`, accent: 'emerald', ks: true });
+
+        if (s.arrivalsInWindow.length > 0) {
+          H.renderContinuousPanel($('canvasUniform'), s.arrivalsInWindow,
+            () => 1 / s.T, x => Math.min(1, Math.max(0, x / s.T)),
+            { xMax: s.T, mode: p1.view, bins: 30, xLabel: 'Arrival epoch t ∈ [0, T]', theoryLabel: 'Uniform density 1/T', theoryCdfLabel: 'Uniform CDF t/T', accent: 'indigo', ks: true });
+        }
+
+        // Moments table
+        const rowsData = [
+          { label: 'Interarrival X<sub>i</sub>', n: s.interarrivals.length, st: s.statsX, mT: s.theory.meanX, vT: s.theory.varX, ks: s.ksX },
+          { label: `Arrival time T<sub>${k}</sub>`, n: s.arrivalK.length, st: s.statsTk, mT: s.theory.meanTk, vT: s.theory.varTk, ks: s.ksTk },
+          { label: 'Count N(T)', n: s.counts.length, st: s.statsN, mT: s.theory.meanN, vT: s.theory.varN, ks: null },
+          { label: 'Epochs T<sub>i</sub> ≤ T', n: s.arrivalsInWindow.length, st: s.statsU, mT: s.theory.meanU, vT: s.theory.varU, ks: s.ksU }
+        ];
+        $('tblMomentsBody').innerHTML = rowsData.map(r => {
+          const pass = r.ks ? r.ks.d <= r.ks.crit : s.tvd < 0.1;
+          return `<tr>
+            <td class="lbl">${r.label}</td>
+            <td class="mono">${r.n.toLocaleString()}</td>
+            <td class="mono">${fmt(r.st.mean)}</td>
+            <td class="mono">${fmt(r.mT)}</td>
+            <td class="mono">${fmt(r.st.variance)}</td>
+            <td class="mono">${fmt(r.vT)}</td>
+            <td class="mono">${r.ks ? r.ks.d.toFixed(4) : '—'}</td>
+            <td class="mono">${r.ks ? r.ks.crit.toFixed(4) : '—'}</td>
+            <td class="mono">${r.ks ? pFmt(r.ks.p) : `TV = ${s.tvd.toFixed(4)}`}</td>
+            <td class="${pass ? 'ok' : 'bad'}" style="text-align:center;">${pass ? '✓ Consistent' : '⚠ Check'}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      function toSub(n) {
+        const map = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' };
+        return String(n).split('').map(c => map[c] || c).join('');
+      }
+
+      let simTimer = null;
+      function scheduleSimulation() {
+        clearTimeout(simTimer);
+        simTimer = setTimeout(runSimulation, 60);
+      }
+
+      sliderLambda.addEventListener('input', () => {
+        p1.lambda = parseFloat(sliderLambda.value);
+        $('valLambda').textContent = `λ = ${p1.lambda.toFixed(1)}`;
+        scheduleSimulation();
+      });
+      sliderK.addEventListener('input', () => {
+        p1.k = parseInt(sliderK.value, 10);
+        $('valK').textContent = `k = ${p1.k}`;
+        scheduleSimulation();
+      });
+      sliderHorizon.addEventListener('input', () => {
+        p1.horizon = parseFloat(sliderHorizon.value);
+        $('valHorizon').textContent = `T = ${p1.horizon.toFixed(1)}`;
+        scheduleSimulation();
+      });
+      sliderPaths.addEventListener('input', () => {
+        p1.paths = parseInt(sliderPaths.value, 10);
+        $('valPaths').textContent = `M = ${p1.paths}`;
+        scheduleSimulation();
+      });
+      $('btnResimulate').addEventListener('click', () => {
+        p1.seed = Math.floor(Math.random() * 1e9);
+        runSimulation();
+      });
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          p1.view = btn.dataset.view;
+          renderPart1();
+        });
+      });
+
+      // =====================================================================
+      // PART 2 — PARABOLIC REGRESSION CONTROLLER
+      // =====================================================================
+      let activePresetKey = 'projectile';
+      const cloneDataset = src => ({ ...src, points: src.points.map(p => [...p]) });
+      let currentDataset = cloneDataset(H.PRESET_DATASETS.projectile);
+      const overlay = { showQuadratic: true, showLinear: true, showResiduals: true };
+      let genSeed = 77;
+
+      function renderPart2() {
+        const an = H.analyzeQuadratic(currentDataset.points);
+        if (!an) return;
+
+        $('statB2').textContent = `b₂ = ${an.b2.toFixed(4)}`;
+        $('statEqQuad').textContent = `ŷ = ${an.b0.toFixed(3)} ${sgn(an.b1)}x ${sgn(an.b2, 4)}x²`;
+
+        $('statR2Quad').textContent = an.r2Quad.toFixed(5);
+        $('statR2QuadSub').textContent = `Adjusted R̄² = ${fmt(an.adjQuad)} (p = 2)`;
+
+        $('statR2Lin').textContent = (an.r * an.r).toFixed(5);
+        $('statR2LinSub').textContent = `r = ${an.r >= 0 ? '+' : ''}${an.r.toFixed(4)} • R̄² = ${fmt(an.adjLin)} • ŷ = ${an.aLin.toFixed(2)} ${sgn(an.bLin)}x`;
+
+        $('statRyy').textContent = (an.rYYhat * an.rYYhat).toFixed(5);
+        $('statRyySub').textContent = `r(y, ŷ) = ${an.rYYhat.toFixed(4)} • |diff from R²| = ${Math.abs(an.rYYhat * an.rYYhat - an.r2Quad).toExponential(1)}`;
+
+        const delta = an.r2Quad - an.r * an.r;
+        $('statDelta').textContent = `ΔR² = ${delta.toFixed(5)}`;
+        $('statDeltaSub').textContent = Number.isFinite(an.fStat)
+          ? `F(1, ${an.dfRes}) = ${an.fStat.toFixed(2)}, p = ${pFmt(an.fP)} → ${an.fP < 0.05 ? 'curvature significant' : 'β₂ = 0 not rejected'}`
+          : 'Exact fit (SSE = 0)';
+
+        // Banner
+        const coincide = Math.abs(delta) < 1e-6;
+        const decompErr = Math.abs(an.decomposition - an.r2Quad);
+        $('bannerR2Text').innerHTML =
+          `R²<sub>quad</sub> = <strong>${an.r2Quad.toFixed(6)}</strong> &nbsp;vs&nbsp; r² = <strong>${(an.r * an.r).toFixed(6)}</strong> ` +
+          `&nbsp;→&nbsp; ${coincide ? '<strong>coincide</strong> (b̂₂ ≈ 0)' : '<strong>differ</strong> since b̂₂ ≠ 0'}` +
+          ` &nbsp;&bull;&nbsp; partial r<sub>y x²·x</sub> = ${an.partial.toFixed(4)} &nbsp;&bull;&nbsp; ` +
+          `r² + (1 − r²)·r²<sub>y x²·x</sub> = ${an.decomposition.toFixed(6)} (error ${decompErr.toExponential(1)})` +
+          ` &nbsp;&bull;&nbsp; FWL b̂₂ = ${an.b2ViaFWL.toFixed(4)}`;
+        $('badgeR2').textContent = coincide ? 'R² = r² (Degenerate Parabola)' : 'R²_quad > r² · Identity Verified';
+
+        // Decomposition bars
+        const linSsr = an.sst > 0 ? an.ssrLin / an.sst : 1;
+        const quadSsr = an.sst > 0 ? an.ssrQuad / an.sst : 1;
+        $('barSsrLin').style.width = `${(linSsr * 100).toFixed(2)}%`;
+        $('barSseLin').style.width = `${((1 - linSsr) * 100).toFixed(2)}%`;
+        $('barSsrQuad').style.width = `${(quadSsr * 100).toFixed(2)}%`;
+        $('barSseQuad').style.width = `${((1 - quadSsr) * 100).toFixed(2)}%`;
+        $('lblDecompLin').textContent = `R² = ${an.r2Lin.toFixed(4)}`;
+        $('lblDecompQuad').textContent = `R² = ${an.r2Quad.toFixed(4)}`;
+        $('lblDecompNums').textContent = `SST = ${an.sst.toFixed(2)} • SSE_lin = ${an.sseLin.toFixed(2)} • SSE_quad = ${an.sseQuad.toFixed(2)} • cross term Σ(ŷ−ȳ)e = ${an.crossQuad.toExponential(1)}`;
+
+        // Normal equations
+        const ns = an.normalSums;
+        const f = v => {
+          const a = Math.abs(v);
+          return a >= 1e5 || (a > 0 && a < 1e-3) ? v.toExponential(3) : (Number.isInteger(v) ? String(v) : v.toFixed(3));
+        };
+        const neq = $('normalEqDisplay');
+        setMath(neq, `$$\\begin{pmatrix} ${f(ns.n)} & ${f(ns.sx1)} & ${f(ns.sx2)} \\\\ ${f(ns.sx1)} & ${f(ns.sx2)} & ${f(ns.sx3)} \\\\ ${f(ns.sx2)} & ${f(ns.sx3)} & ${f(ns.sx4)} \\end{pmatrix}` +
+          `\\begin{pmatrix} b_0 \\\\ b_1 \\\\ b_2 \\end{pmatrix} = \\begin{pmatrix} ${f(ns.sy0)} \\\\ ${f(ns.sxy1)} \\\\ ${f(ns.sx2y)} \\end{pmatrix}` +
+          `\\;\\Longrightarrow\\; \\hat b_0 = ${an.b0.toFixed(4)},\\; \\hat b_1 = ${an.b1.toFixed(4)},\\; \\hat b_2 = ${an.b2.toFixed(4)}$$`);
+
+        $('lblVertex').textContent = Number.isFinite(an.vertexX)
+          ? `Vertex (${an.vertexX.toFixed(2)}, ${an.vertexY.toFixed(2)}) • ${an.b2 < 0 ? 'concave' : 'convex'}`
+          : 'Degenerate (b₂ = 0)';
+
+        H.renderFitCanvas($('canvasFit'), an, { ...overlay, varX: currentDataset.varX });
+        H.renderResidualCanvas($('canvasResid'), an);
+
+        // Table
+        $('tblFitBody').innerHTML = an.rows.map(r => `<tr>
+          <td style="text-align:center;" class="mono">${r.index}</td>
+          <td class="mono">${r.x.toFixed(2)}</td>
+          <td class="mono">${r.y.toFixed(2)}</td>
+          <td class="mono">${r.yLin.toFixed(3)}</td>
+          <td class="mono">${r.eLin.toFixed(3)}</td>
+          <td class="mono">${r.yQuad.toFixed(3)}</td>
+          <td class="mono">${r.eQuad.toFixed(3)}</td>
+          <td class="mono">${r.ssrTerm.toFixed(3)}</td>
+        </tr>`).join('');
+        $('tblFitFoot').innerHTML = `<tr>
+          <td style="text-align:center;">&Sigma; / Mean</td>
+          <td class="mono">x̄ = ${an.meanX.toFixed(3)}</td>
+          <td class="mono">ȳ = ${an.meanY.toFixed(3)}</td>
+          <td class="mono">SST = ${an.sst.toFixed(2)}</td>
+          <td class="mono">SSE = ${an.sseLin.toFixed(2)}</td>
+          <td class="mono">Σe = ${an.sumResQuad.toExponential(1)}</td>
+          <td class="mono">SSE = ${an.sseQuad.toFixed(2)}</td>
+          <td class="mono">SSR = ${an.ssrQuad.toFixed(2)}</td>
+        </tr>`;
+      }
+
+      document.querySelectorAll('.dataset-card-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.dataset-card-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activePresetKey = btn.dataset.dataset;
+          currentDataset = cloneDataset(H.PRESET_DATASETS[activePresetKey]);
+          renderPart2();
+        });
+      });
+
+      $('btnResetPreset').addEventListener('click', () => {
+        currentDataset = cloneDataset(H.PRESET_DATASETS[activePresetKey] || H.PRESET_DATASETS.projectile);
+        document.querySelectorAll('.dataset-card-btn').forEach(b => b.classList.toggle('active', b.dataset.dataset === activePresetKey));
+        renderPart2();
+      });
+
+      $('btnToggleCustom').addEventListener('click', () => {
+        $('generatorBox').classList.remove('open');
+        $('customInputBox').classList.toggle('open');
+        if ($('customInputBox').classList.contains('open')) {
+          $('txtCustomData').value = currentDataset.points.map(p => `${p[0]}, ${p[1]}`).join('\n');
+        }
+      });
+      $('btnToggleGenerator').addEventListener('click', () => {
+        $('customInputBox').classList.remove('open');
+        $('generatorBox').classList.toggle('open');
+      });
+
+      $('btnParseCustom').addEventListener('click', () => {
+        const parsed = H.parseBivariateText($('txtCustomData').value);
+        if (parsed) {
+          currentDataset = parsed;
+          document.querySelectorAll('.dataset-card-btn').forEach(b => b.classList.remove('active'));
+          $('customInputBox').classList.remove('open');
+          renderPart2();
+        } else {
+          alert('Please provide at least 4 valid numeric (x, y) pairs with at least 3 distinct x values, one pair per line.');
+        }
+      });
+
+      const genSliders = [
+        ['sliderGenB0', 'valGenB0', v => `β₀ = ${v.toFixed(1)}`],
+        ['sliderGenB1', 'valGenB1', v => `β₁ = ${v.toFixed(1)}`],
+        ['sliderGenB2', 'valGenB2', v => `β₂ = ${v.toFixed(2)}`],
+        ['sliderGenSigma', 'valGenSigma', v => `σ = ${v.toFixed(1)}`],
+        ['sliderGenN', 'valGenN', v => `n = ${v}`]
+      ];
+      genSliders.forEach(([sid, vid, lab]) => {
+        $(sid).addEventListener('input', () => { $(vid).textContent = lab(parseFloat($(sid).value)); });
+      });
+
+      $('btnGenerate').addEventListener('click', () => {
+        genSeed = Math.floor(Math.random() * 1e9);
+        currentDataset = H.generateQuadraticDataset({
+          b0: parseFloat($('sliderGenB0').value),
+          b1: parseFloat($('sliderGenB1').value),
+          b2: parseFloat($('sliderGenB2').value),
+          sigma: parseFloat($('sliderGenSigma').value),
+          n: parseInt($('sliderGenN').value, 10),
+          seed: genSeed
+        });
+        document.querySelectorAll('.dataset-card-btn').forEach(b => b.classList.remove('active'));
+        renderPart2();
+      });
+
+      function bindToggle(id, prop) {
+        $(id).addEventListener('click', () => {
+          overlay[prop] = !overlay[prop];
+          $(id).classList.toggle('active', overlay[prop]);
+          renderPart2();
+        });
+      }
+      bindToggle('toggleQuad', 'showQuadratic');
+      bindToggle('toggleLin', 'showLinear');
+      bindToggle('toggleRes', 'showResiduals');
+
+      $('canvasFit').addEventListener('click', e => {
+        const vp = $('canvasFit')._viewport;
+        if (!vp) return;
+        const rect = $('canvasFit').getBoundingClientRect();
+        const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+        if (cx >= vp.padL && cx <= vp.padL + vp.plotW && cy >= vp.padT && cy <= vp.padT + vp.plotH) {
+          const dx = vp.xMin + ((cx - vp.padL) / vp.plotW) * (vp.xMax - vp.xMin);
+          const dy = vp.yMin + ((vp.padT + vp.plotH - cy) / vp.plotH) * (vp.yMax - vp.yMin);
+          currentDataset.points.push([Number(dx.toFixed(2)), Number(dy.toFixed(2))]);
+          renderPart2();
+        }
+      });
+
+      // Redraw on resize or theme switch
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { renderPart1(); renderPart2(); }, 80);
+      });
+      const observer = new MutationObserver(() => { renderPart1(); renderPart2(); });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+      // Initial render
+      runSimulation();
+      renderPart2();
+    }
+  </script>
+</body>
+</html>

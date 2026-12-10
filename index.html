@@ -93,7 +93,7 @@
             <span class="metric-label">Completed</span>
             <span class="metric-icon" style="background: var(--status-completed-bg); color: var(--status-completed-text);">✓</span>
           </div>
-          <div class="metric-val" id="statCompleted">9</div>
+          <div class="metric-val" id="statCompleted">10</div>
           <div class="metric-sub">Submitted & interactive</div>
         </div>
 
@@ -111,7 +111,7 @@
             <span class="metric-label">Total Curriculum</span>
             <span class="metric-icon" style="background: rgba(99, 102, 241, 0.12); color: var(--accent-primary);">📚</span>
           </div>
-          <div class="metric-val" id="statTotal">9</div>
+          <div class="metric-val" id="statTotal">10</div>
           <div class="metric-sub">Active homework modules</div>
         </div>
 
@@ -132,10 +132,10 @@
     <section class="controls-section" aria-label="Filters and Search">
       <div class="filter-pills" role="tablist">
         <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">
-          All Assignments <span class="filter-count" id="countAll">9</span>
+          All Assignments <span class="filter-count" id="countAll">10</span>
         </button>
         <button class="filter-btn" data-filter="completed" role="tab" aria-selected="false">
-          Completed <span class="filter-count" id="countCompleted">9</span>
+          Completed <span class="filter-count" id="countCompleted">10</span>
         </button>
       </div>
 
@@ -580,6 +580,51 @@
         </div>
       </article>
 
+      <!-- ==========================================
+           HOMEWORK 10 (COMPLETED)
+           ========================================== -->
+      <article class="hw-card completed" data-status="completed">
+        <div class="hw-card-top">
+          <span class="hw-number-badge">HMWK 10</span>
+          <span class="hw-status-badge status-done">
+            <span class="pulse-dot"></span> Completed
+          </span>
+        </div>
+
+        <h2 class="hw-card-title">Poisson Process &amp; Parabolic Regression</h2>
+        <h3 class="hw-card-subtitle">Part 1: Arrival &amp; Interarrival Times &bull; Part 2: Quadratic OLS &bull; R&sup2; vs. r&sup2;</h3>
+
+        <p class="hw-card-desc">
+          Part 1 simulates a Poisson process of rate &lambda; and compares the empirical distributions of interarrival times, arrival times, counts and arrival epochs with the Exponential, Erlang, Poisson and Uniform laws, all proved. Part 2 fits a least-squares parabola and discusses R&sup2; against the linear case and the squared Pearson coefficient.
+        </p>
+
+        <ul class="hw-highlights">
+          <li><span>Seeded Poisson simulator with histograms, ECDFs and Kolmogorov&ndash;Smirnov tests for X<sub>i</sub> ~ Exp(&lambda;) and T<sub>k</sub> ~ Erlang(k, &lambda;)</span></li>
+          <li><span>Proofs: N(t) ~ Poisson(&lambda;t), i.i.d. exponential interarrivals, Erlang arrival times, conditional uniformity of arrival epochs</span></li>
+          <li><span>Parabolic OLS via 3&times;3 normal equations on presets, custom, synthetic or clickable data</span></li>
+          <li><span>R&sup2;<sub>quad</sub> = r&sup2; + (1 &minus; r&sup2;)&middot;r&sup2;<sub>yx&sup2;&middot;x</sub>: equality with r&sup2; iff b&#770;<sub>2</sub> = 0; adjusted R&sup2; and nested F-test</span></li>
+        </ul>
+
+        <div class="hw-tags">
+          <span class="hw-tag">Poisson Process</span>
+          <span class="hw-tag">Exponential</span>
+          <span class="hw-tag">Erlang / Gamma</span>
+          <span class="hw-tag">KS Test</span>
+          <span class="hw-tag">Polynomial Regression</span>
+          <span class="hw-tag">Coefficient of Determination</span>
+        </div>
+
+        <div class="hw-card-footer">
+          <a href="homework10.html" class="btn-primary-action" id="openHw10">
+            <span>Open Interactive Homework</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      </article>
+
       <!-- Empty State for Live Search -->
       <div class="empty-state" id="emptyState">
         <div class="empty-icon">🔍</div>
@@ -610,6 +655,7 @@
         <a href="homework7.html" class="footer-link">Homework 7 (Statistical Independence)</a>
         <a href="homework8.html" class="footer-link">Homework 8 (Convergence &amp; Bayes)</a>
         <a href="homework9.html" class="footer-link">Homework 9 (Correlation &amp; Regression)</a>
+        <a href="homework10.html" class="footer-link">Homework 10 (Poisson Process &amp; Parabolic Regression)</a>
       </div>
     </div>
   </footer>
